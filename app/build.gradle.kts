@@ -27,6 +27,19 @@ android {
         versionName = "0.9.0"
     }
 
+    buildTypes {
+        // La versión para publicar. R8 optimiza y encoge el código: quita lo que no se usa
+        // y simplifica el resto. Con Compose, la diferencia de fluidez frente a debug es grande.
+        release {
+            isMinifyEnabled = true      // R8: optimizar y quitar código sin usar
+            isShrinkResources = true    // quitar recursos sin usar (solo funciona con R8)
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+
     compileOptions {
         // Versión del lenguaje Java/Kotlin bytecode que se genera.
         sourceCompatibility = JavaVersion.VERSION_17

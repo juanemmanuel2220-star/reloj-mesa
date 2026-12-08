@@ -1,5 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa.ajustes
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -19,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -190,10 +191,13 @@ fun FilaPasos(texto: String, valor: String, onMenos: () -> Unit, onMas: () -> Un
     ) {
         BasicText(text = texto, style = estiloTexto, modifier = Modifier.weight(1f))
         BotonRedondo("−", onMenos)
+        // widthIn(min): al menos 64 dp, pero crece si el usuario usa letra grande en Android.
+        // softWrap = false: "22:00" nunca se parte en dos renglones.
         BasicText(
             text = valor,
-            style = estiloTexto.copy(fontFeatureSettings = "tnum"),
-            modifier = Modifier.width(64.dp).padding(horizontal = 8.dp),
+            style = estiloTexto.copy(fontFeatureSettings = "tnum", textAlign = TextAlign.Center),
+            softWrap = false,
+            modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = 8.dp),
         )
         BotonRedondo("+", onMas)
     }
