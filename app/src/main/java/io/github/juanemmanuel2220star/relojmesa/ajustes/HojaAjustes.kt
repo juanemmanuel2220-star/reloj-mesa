@@ -44,6 +44,9 @@ import io.github.juanemmanuel2220star.relojmesa.ui.PALETA
 import io.github.juanemmanuel2220star.relojmesa.ui.colorPorId
 import java.time.LocalDateTime
 
+/** Quién hizo la app (aparece en "Acerca de"). */
+private const val AUTOR = "Juan Emmanuel"
+
 /** Paso de los botones − / + del horario nocturno: media hora. */
 private const val PASO_HORARIO_MIN = 30
 
@@ -238,6 +241,7 @@ private fun ContenidoHoja(
         // BuildConfig la genera Gradle al compilar: VERSION_NAME sale de build.gradle.kts.
         TituloSeccion("Acerca de")
         Nota("Reloj de mesa ${BuildConfig.VERSION_NAME} · gratis, sin anuncios y de código abierto.")
+        Nota("Hecho por $AUTOR.")
         Nota("Datos del clima: Open-Meteo.com (licencia CC BY 4.0).")
         Nota("Fuentes: Outfit, Oswald y Share Tech Mono (SIL Open Font License 1.1).")
 
