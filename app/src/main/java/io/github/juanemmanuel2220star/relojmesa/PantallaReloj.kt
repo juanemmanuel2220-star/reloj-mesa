@@ -21,6 +21,7 @@ import io.github.juanemmanuel2220star.relojmesa.ajustes.Ajustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.EstiloReloj
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloMinimalista
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloSieteSegmentos
+import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloTarjetas
 import io.github.juanemmanuel2220star.relojmesa.ui.Escala
 import io.github.juanemmanuel2220star.relojmesa.ui.colorPorId
 import java.time.LocalDateTime
@@ -30,6 +31,7 @@ import kotlin.math.min
 val ESTILOS_DISPONIBLES: List<EstiloReloj> = listOf(
     EstiloReloj.MINIMALISTA,
     EstiloReloj.SEGMENTOS,
+    EstiloReloj.TARJETAS,
 )
 
 /**
@@ -107,6 +109,14 @@ fun PantallaReloj(
                     horizontal = horizontal,
                     escala = escala,
                     colorId = ajustes.colorId,
+                    formato24h = ajustes.formato24h,
+                )
+                EstiloReloj.TARJETAS -> EstiloTarjetas(
+                    hora = hora,
+                    horizontal = horizontal,
+                    escala = escala,
+                    colorReloj = colorReloj,
+                    tono = ajustes.tonoTarjetas,
                     formato24h = ajustes.formato24h,
                 )
                 // Mientras un estilo no exista, se muestra el Minimalista.

@@ -178,7 +178,7 @@ private fun ContenidoHoja(
                 }
             }
         }
-        Nota("Se usa en el estilo Tarjetas (fase 5).")
+        Nota("Se usa en el estilo Tarjetas.")
 
         // ---- Orientación ----
         TituloSeccion("Orientación")
