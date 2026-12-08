@@ -27,6 +27,7 @@ import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloModoNoche
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloSieteSegmentos
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloTarjetas
 import io.github.juanemmanuel2220star.relojmesa.ui.Escala
+import io.github.juanemmanuel2220star.relojmesa.ui.antiQuemado
 import io.github.juanemmanuel2220star.relojmesa.ui.colorPorId
 import java.time.LocalDateTime
 import kotlin.math.min
@@ -109,7 +110,13 @@ fun PantallaReloj(
         val colorReloj = colorPorId(ajustes.colorId).color
 
         // Crossfade: fundido de 1.2 s entre el reloj normal y el modo noche automático.
-        Crossfade(targetState = forzarModoNoche, animationSpec = tween(1200), label = "nocheAuto") { forzar ->
+        // antiQuemado: todo el reloj se mueve hasta ±8 dp, un paso cada minuto.
+        Crossfade(
+            targetState = forzarModoNoche,
+            modifier = Modifier.antiQuemado(hora.minute),
+            animationSpec = tween(1200),
+            label = "nocheAuto",
+        ) { forzar ->
             if (forzar) {
                 // Modo noche automático: se muestra el modo noche sin cambiar el estilo guardado.
                 // Al terminar el horario nocturno, vuelve solo al estilo que tenías.
