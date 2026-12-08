@@ -23,8 +23,8 @@ android {
         applicationId = "io.github.juanemmanuel2220star.relojmesa"
         minSdk = 26        // Android 8.0: lo mínimo, el de tu S7 Edge
         targetSdk = 37     // la versión para la que la probamos y optimizamos
-        versionCode = 1    // número interno; sube con cada versión publicada
-        versionName = "0.1.0"
+        versionCode = 9    // número interno; sube con cada versión publicada
+        versionName = "0.9.0"
     }
 
     compileOptions {
@@ -35,6 +35,7 @@ android {
 
     buildFeatures {
         compose = true     // usamos Jetpack Compose para la interfaz
+        buildConfig = true // genera la clase BuildConfig (con VERSION_NAME para "Acerca de")
     }
 }
 

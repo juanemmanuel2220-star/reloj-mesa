@@ -117,13 +117,14 @@ private fun estiloNumeros(escala: Escala, tamano: Int, color: Color) = TextStyle
  * nosotros la altura de la fila y el texto se centra dentro.
  * (Probamos con `lineHeight` de TextStyle, pero en tu teléfono no tuvo efecto.)
  */
-private fun altoFila(escala: Escala, tamano: Int) = Modifier.height(escala.dp(tamano * 0.9f))
+// `Modifier.altoFila`: función de extensión, como manda la convención de Compose para modificadores.
+private fun Modifier.altoFila(escala: Escala, tamano: Int) = this.height(escala.dp(tamano * 0.9f))
 
 /** Vertical: "22" arriba, "40" abajo y los segundos "· 17 ·" debajo. */
 @Composable
 private fun HoraVertical(hora: LocalDateTime, formato24h: Boolean, escala: Escala, color: Color, modifier: Modifier) {
     val numeros = estiloNumeros(escala, tamano = 300, color = color)
-    val fila = altoFila(escala, tamano = 300)
+    val fila = Modifier.altoFila(escala, tamano = 300)
     // Column = pone a sus hijos uno debajo del otro.
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         NumeroRodillo(texto = textoHoras(hora, formato24h), estilo = numeros, modifier = fila)
@@ -146,7 +147,7 @@ private fun HoraVertical(hora: LocalDateTime, formato24h: Boolean, escala: Escal
 @Composable
 private fun HoraHorizontal(hora: LocalDateTime, formato24h: Boolean, escala: Escala, color: Color, modifier: Modifier) {
     val numeros = estiloNumeros(escala, tamano = 240, color = color)
-    val fila = altoFila(escala, tamano = 240)
+    val fila = Modifier.altoFila(escala, tamano = 240)
     // Row = pone a sus hijos uno al lado del otro.
     // Horas, dos puntos y minutos van en filas de la misma altura, alineadas arriba.
     // Los segundos se alinean por la LÍNEA BASE (la línea sobre la que "se apoyan"

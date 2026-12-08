@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Ícono adaptativo (Android 8+): una capa de fondo y una de figura.
+  Ícono adaptativo (Android 8+; la carpeta no lleva "-v26" porque minSdk ya es 26): una capa de fondo y una de figura.
   El lanzador recorta la forma (círculo, cuadrado redondeado...) según el teléfono.
 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@android:color/black" />
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <!-- Versión de un solo color (Android 13+ la pinta con los colores del tema). -->
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
 </adaptive-icon>

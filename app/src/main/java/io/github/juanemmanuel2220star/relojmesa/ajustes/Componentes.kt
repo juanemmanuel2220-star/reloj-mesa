@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.juanemmanuel2220star.relojmesa.ui.Outfit
@@ -107,7 +108,9 @@ fun Interruptor(activo: Boolean, acento: Color, onCambio: (Boolean) -> Unit) {
     ) {
         Box(
             modifier = Modifier
-                .offset(x = desplazamiento)
+                // offset con lambda: el valor animado se lee al acomodar, no al componer,
+                // así cada cuadro de la animación no recompone el interruptor.
+                .offset { IntOffset(desplazamiento.roundToPx(), 0) }
                 .size(20.dp)
                 .clip(CircleShape)
                 // Encendido: bolita oscura (se ve bien sobre cualquier color, incluso el blanco).

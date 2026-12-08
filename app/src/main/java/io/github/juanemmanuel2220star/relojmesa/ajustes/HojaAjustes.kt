@@ -1,5 +1,6 @@
 package io.github.juanemmanuel2220star.relojmesa.ajustes
 
+import io.github.juanemmanuel2220star.relojmesa.BuildConfig
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -232,6 +233,13 @@ private fun ContenidoHoja(
             onCambio = { activo -> onCambio(ajustes.copy(modoNocheAuto = activo)) },
         )
         Nota("En el horario nocturno la pantalla baja al brillo elegido y, si activas esto, cambia sola al modo noche.")
+
+        // ---- Acerca de ----
+        // BuildConfig la genera Gradle al compilar: VERSION_NAME sale de build.gradle.kts.
+        TituloSeccion("Acerca de")
+        Nota("Reloj de mesa ${BuildConfig.VERSION_NAME} · gratis, sin anuncios y de código abierto.")
+        Nota("Datos del clima: Open-Meteo.com (licencia CC BY 4.0).")
+        Nota("Fuentes: Outfit, Oswald y Share Tech Mono (SIL Open Font License 1.1).")
 
         Spacer(modifier = Modifier.height(28.dp))
     }
