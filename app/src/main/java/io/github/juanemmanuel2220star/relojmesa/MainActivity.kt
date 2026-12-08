@@ -1,6 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa
 
 import android.graphics.Color as ColorAndroid
+import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -11,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import io.github.juanemmanuel2220star.relojmesa.ajustes.Orientacion
 import io.github.juanemmanuel2220star.relojmesa.ajustes.RepositorioAjustes
 import io.github.juanemmanuel2220star.relojmesa.clima.RepositorioClima
 
@@ -47,7 +49,12 @@ class MainActivity : ComponentActivity() {
         // A partir de aquí, Compose dibuja la interfaz.
         setContent {
             // `::aplicarBrillo` = una referencia a la función (como un puntero a función en C).
-            AppReloj(repositorio, repositorioClima, onBrillo = ::aplicarBrillo)
+            AppReloj(
+                repositorio = repositorio,
+                repositorioClima = repositorioClima,
+                onBrillo = ::aplicarBrillo,
+                onOrientacion = ::aplicarOrientacion,
+            )
         }
     }
 
@@ -96,6 +103,23 @@ class MainActivity : ComponentActivity() {
             parametros.screenBrightness = valor
             window.attributes = parametros
         }
+    }
+
+    /**
+     * Orientación de la pantalla según el ajuste.
+     * - Automática: sigue el sensor en las 4 direcciones, aunque el giro automático
+     *   del teléfono esté bloqueado (un reloj de mesa debe girar solo).
+     * - Vertical / Horizontal: fija, pero se voltea 180° si pones el teléfono al revés
+     *   (útil en un soporte, para elegir de qué lado queda el cable).
+     */
+    private fun aplicarOrientacion(orientacion: Orientacion) {
+        val deseada = when (orientacion) {
+            Orientacion.AUTOMATICA -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+            Orientacion.VERTICAL -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            Orientacion.HORIZONTAL -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+        // Solo si cambia: pedir la misma orientación otra vez no hace nada útil.
+        if (requestedOrientation != deseada) requestedOrientation = deseada
     }
 
     /** Modo inmersivo: esconde la barra de estado (arriba) y la de navegación (abajo). */

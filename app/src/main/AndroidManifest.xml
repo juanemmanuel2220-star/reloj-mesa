@@ -20,9 +20,13 @@
           La única pantalla (Activity) de la app.
           exported="true": el lanzador del teléfono puede abrirla.
           El intent-filter MAIN + LAUNCHER hace que aparezca en el cajón de apps.
+          configChanges: al girar el teléfono (o cambiar el tamaño de pantalla), Android
+          NO destruye y vuelve a crear la pantalla; Compose se reacomoda solo al nuevo tamaño.
+          Así no hay un instante en negro ni se reinicia el ciclo del clima.
         -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

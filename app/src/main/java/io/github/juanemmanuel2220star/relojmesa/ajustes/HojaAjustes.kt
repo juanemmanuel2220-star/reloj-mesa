@@ -189,7 +189,7 @@ private fun ContenidoHoja(
                 }
             }
         }
-        Nota("El bloqueo se activa en la fase 8. Por ahora sigue al giro automático del teléfono.")
+        Nota("Automática gira con el teléfono aunque tengas el giro bloqueado. Vertical y Horizontal se quedan fijas.")
 
         // ---- Formato de hora ----
         TituloSeccion("Formato de hora")

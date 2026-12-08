@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import io.github.juanemmanuel2220star.relojmesa.ajustes.Ajustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.HojaAjustes
+import io.github.juanemmanuel2220star.relojmesa.ajustes.Orientacion
 import io.github.juanemmanuel2220star.relojmesa.ajustes.RepositorioAjustes
 import io.github.juanemmanuel2220star.relojmesa.clima.Clima
 import io.github.juanemmanuel2220star.relojmesa.clima.INTERVALO_CLIMA_MS
@@ -38,6 +39,7 @@ fun AppReloj(
     repositorio: RepositorioAjustes,
     repositorioClima: RepositorioClima,
     onBrillo: (Float) -> Unit,
+    onOrientacion: (Orientacion) -> Unit,
 ) {
     // collectAsState convierte el flujo de DataStore en un estado que Compose observa.
     // Empieza en null mientras se lee el archivo (unos milisegundos).
@@ -82,6 +84,9 @@ fun AppReloj(
     // LaunchedEffect(brillo): se ejecuta al inicio y cada vez que `brillo` cambia
     // (al entrar o salir del horario, o al elegir otro brillo). No cada segundo.
     LaunchedEffect(brillo) { onBrillo(brillo) }
+
+    // Orientación: se aplica al abrir y cada vez que cambia el ajuste.
+    LaunchedEffect(ajustes.orientacion) { onOrientacion(ajustes.orientacion) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         PantallaReloj(
