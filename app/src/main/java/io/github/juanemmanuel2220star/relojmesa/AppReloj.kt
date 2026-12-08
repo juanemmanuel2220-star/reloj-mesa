@@ -15,8 +15,14 @@ import androidx.compose.ui.Modifier
 import io.github.juanemmanuel2220star.relojmesa.ajustes.Ajustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.HojaAjustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.RepositorioAjustes
+import io.github.juanemmanuel2220star.relojmesa.clima.Clima
+import io.github.juanemmanuel2220star.relojmesa.clima.INTERVALO_CLIMA_MS
+import io.github.juanemmanuel2220star.relojmesa.clima.REINTENTO_CLIMA_MS
+import io.github.juanemmanuel2220star.relojmesa.clima.RepositorioClima
+import io.github.juanemmanuel2220star.relojmesa.clima.infoClima
 import io.github.juanemmanuel2220star.relojmesa.reloj.esHorarioNocturno
 import io.github.juanemmanuel2220star.relojmesa.reloj.rememberHoraActual
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -28,12 +34,33 @@ import kotlinx.coroutines.launch
  * regresa solo desde DataStore. Así siempre se ve lo que está guardado.
  */
 @Composable
-fun AppReloj(repositorio: RepositorioAjustes, onBrillo: (Float) -> Unit) {
+fun AppReloj(
+    repositorio: RepositorioAjustes,
+    repositorioClima: RepositorioClima,
+    onBrillo: (Float) -> Unit,
+) {
     // collectAsState convierte el flujo de DataStore en un estado que Compose observa.
     // Empieza en null mientras se lee el archivo (unos milisegundos).
     val ajustesGuardados: Ajustes? by repositorio.ajustes.collectAsState(initial = null)
 
     val hora by rememberHoraActual()
+
+    // El último clima guardado. Se muestra aunque no haya internet; null si nunca se descargó.
+    val climaGuardado: Clima? by repositorioClima.clima.collectAsState(initial = null)
+
+    // Actualizar el clima cada 30 minutos mientras la app esté abierta.
+    // LaunchedEffect(Unit): se lanza una sola vez y vive mientras viva la pantalla.
+    LaunchedEffect(Unit) {
+        while (true) {
+            // ¿Cuánto falta para que el dato guardado cumpla 30 minutos?
+            // Si la app se acaba de abrir con un dato reciente, no se descarga de nuevo.
+            val espera = repositorioClima.ultimaDescargaMs() + INTERVALO_CLIMA_MS - System.currentTimeMillis()
+            if (espera > 0) delay(espera)
+            val funciono = repositorioClima.actualizar()
+            // Sin internet: reintentar en 5 minutos (en vez de esperar 30).
+            if (!funciono) delay(REINTENTO_CLIMA_MS)
+        }
+    }
 
     // ¿Está abierta la hoja? rememberSaveable lo recuerda aunque gires el teléfono
     // (al girar, Android vuelve a crear la pantalla desde cero).
@@ -68,6 +95,7 @@ fun AppReloj(repositorio: RepositorioAjustes, onBrillo: (Float) -> Unit) {
                 }
             },
             forzarModoNoche = ajustes.modoNocheAuto && enNoche,
+            clima = infoClima(climaGuardado),
         )
         HojaAjustes(
             visible = hojaAbierta,

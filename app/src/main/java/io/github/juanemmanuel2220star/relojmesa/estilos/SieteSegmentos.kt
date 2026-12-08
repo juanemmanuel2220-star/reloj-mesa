@@ -1,5 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
+import io.github.juanemmanuel2220star.relojmesa.clima.SIN_CLIMA
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -91,8 +93,7 @@ fun EstiloSieteSegmentos(
     colorId: String,
     formato24h: Boolean,
     ciudad: String = "MATEHUALA",
-    clima: String = "--°",          // fase 7
-    descripcionClima: String = "",  // fase 7
+    clima: InfoClima = SIN_CLIMA,
 ) {
     // remember(colorId): solo recalcula los colores si cambia el color elegido.
     val colores = remember(colorId) { coloresSegmentos(colorId) }
@@ -113,8 +114,8 @@ fun EstiloSieteSegmentos(
         )
         BasicText(fechaAbreviada(hora.toLocalDate()), Modifier.align(Alignment.TopStart), estiloEtiqueta)
         BasicText(ciudad, Modifier.align(Alignment.TopEnd), estiloEtiqueta)
-        BasicText(clima, Modifier.align(Alignment.BottomStart), estiloEtiqueta)
-        BasicText(descripcionClima.uppercase(), Modifier.align(Alignment.BottomEnd), estiloEtiqueta)
+        BasicText(clima.temperatura, Modifier.align(Alignment.BottomStart), estiloEtiqueta)
+        BasicText(clima.descripcion.uppercase(), Modifier.align(Alignment.BottomEnd), estiloEtiqueta)
 
         if (horizontal) {
             Row(

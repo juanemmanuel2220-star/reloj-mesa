@@ -1,5 +1,8 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import io.github.juanemmanuel2220star.relojmesa.clima.FechaYClima
+import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
+import io.github.juanemmanuel2220star.relojmesa.clima.SIN_CLIMA
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +48,7 @@ fun EstiloMinimalista(
     colorReloj: Color,
     formato24h: Boolean,
     ciudad: String = "MATEHUALA",
-    clima: String = "--°",   // el clima de verdad llega en la fase 7
+    clima: InfoClima = SIN_CLIMA,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Arriba: nombre de la ciudad, con las letras separadas.
@@ -78,15 +81,17 @@ fun EstiloMinimalista(
             color = GrisInfo,
             textAlign = TextAlign.Center,
         )
-        val textoInfo =
-            if (horizontal) "${fechaLarga(hora.toLocalDate())}   |   $clima"
-            else "${fechaLarga(hora.toLocalDate())}\n$clima"
-        BasicText(
-            text = textoInfo,
+        FechaYClima(
+            fecha = fechaLarga(hora.toLocalDate()),
+            clima = clima,
+            enUnaLinea = horizontal,
+            separador = "   |   ",
+            estilo = estiloInfo,
+            tamanoIcono = escala.dp(28),
+            espacio = escala.dp(8),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = escala.dp(if (horizontal) 40 else 90)),
-            style = estiloInfo,
         )
     }
 }

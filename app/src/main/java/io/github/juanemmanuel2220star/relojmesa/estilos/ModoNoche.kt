@@ -1,5 +1,8 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import io.github.juanemmanuel2220star.relojmesa.clima.FechaYClima
+import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
+import io.github.juanemmanuel2220star.relojmesa.clima.SIN_CLIMA
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +46,7 @@ fun EstiloModoNoche(
     horizontal: Boolean,
     escala: Escala,
     formato24h: Boolean,
-    clima: String = "--°",   // fase 7
+    clima: InfoClima = SIN_CLIMA,
 ) {
     val tamano = if (horizontal) 250 else 280
     val numeros = TextStyle(
@@ -98,13 +101,17 @@ fun EstiloModoNoche(
         }
 
         // Abajo: fecha y clima.
-        BasicText(
-            text = if (horizontal) "${fechaLarga(hora.toLocalDate())}   |   $clima"
-            else "${fechaLarga(hora.toLocalDate())}\n$clima",
+        FechaYClima(
+            fecha = fechaLarga(hora.toLocalDate()),
+            clima = clima,
+            enUnaLinea = horizontal,
+            separador = "   |   ",
+            tamanoIcono = escala.dp(28),
+            espacio = escala.dp(8),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = escala.dp(if (horizontal) 40 else 90)),
-            style = TextStyle(
+            estilo = TextStyle(
                 fontFamily = Outfit,
                 fontWeight = FontWeight.Light,
                 fontSize = escala.sp(26),

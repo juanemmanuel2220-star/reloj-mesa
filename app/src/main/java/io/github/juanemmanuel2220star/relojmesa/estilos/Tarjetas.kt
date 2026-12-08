@@ -1,5 +1,8 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import io.github.juanemmanuel2220star.relojmesa.clima.FechaYClima
+import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
+import io.github.juanemmanuel2220star.relojmesa.clima.SIN_CLIMA
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -94,7 +97,7 @@ fun EstiloTarjetas(
     tono: TonoTarjetas,
     formato24h: Boolean,
     ciudad: String = "MATEHUALA",
-    clima: String = "--°",   // fase 7
+    clima: InfoClima = SIN_CLIMA,
 ) {
     val colores = coloresTarjeta(tono, colorReloj)
     val tamano = if (horizontal) 250 else 260
@@ -145,13 +148,18 @@ fun EstiloTarjetas(
             }
         }
 
-        // Abajo: fecha y clima en una línea (en vertical no hay espacio para dos).
-        BasicText(
-            text = "${fechaLarga(hora.toLocalDate())}  ·  $clima",
+        // Abajo: fecha y clima (en vertical, en dos líneas: en una no cabe).
+        FechaYClima(
+            fecha = fechaLarga(hora.toLocalDate()),
+            clima = clima,
+            enUnaLinea = horizontal,
+            separador = "  ·  ",
+            tamanoIcono = escala.dp(28),
+            espacio = escala.dp(8),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = escala.dp(if (horizontal) 40 else 64)),
-            style = TextStyle(
+            estilo = TextStyle(
                 fontFamily = Outfit,
                 fontWeight = FontWeight.Light,
                 fontSize = escala.sp(26),

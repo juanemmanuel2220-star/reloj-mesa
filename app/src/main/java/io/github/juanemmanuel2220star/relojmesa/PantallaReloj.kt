@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import io.github.juanemmanuel2220star.relojmesa.ajustes.Ajustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.EstiloReloj
+import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloMinimalista
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloModoNoche
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloSieteSegmentos
@@ -54,6 +55,7 @@ fun PantallaReloj(
     onPulsacionLarga: () -> Unit,
     onCambioEstilo: (EstiloReloj) -> Unit,
     forzarModoNoche: Boolean,
+    clima: InfoClima,
 ) {
     val vibracion = LocalHapticFeedback.current
 
@@ -111,7 +113,7 @@ fun PantallaReloj(
             if (forzar) {
                 // Modo noche automático: se muestra el modo noche sin cambiar el estilo guardado.
                 // Al terminar el horario nocturno, vuelve solo al estilo que tenías.
-                EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h)
+                EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h, clima)
             } else {
                 // HorizontalPager: páginas una al lado de otra; se cambian deslizando a los lados.
                 // La lambda recibe el número de página y dibuja lo que va en ella.
@@ -124,6 +126,7 @@ fun PantallaReloj(
                             escala = escala,
                             colorReloj = colorReloj,
                             formato24h = ajustes.formato24h,
+                            clima = clima,
                         )
                         EstiloReloj.SEGMENTOS -> EstiloSieteSegmentos(
                             hora = hora,
@@ -131,6 +134,7 @@ fun PantallaReloj(
                             escala = escala,
                             colorId = ajustes.colorId,
                             formato24h = ajustes.formato24h,
+                            clima = clima,
                         )
                         EstiloReloj.TARJETAS -> EstiloTarjetas(
                             hora = hora,
@@ -139,8 +143,9 @@ fun PantallaReloj(
                             colorReloj = colorReloj,
                             tono = ajustes.tonoTarjetas,
                             formato24h = ajustes.formato24h,
+                            clima = clima,
                         )
-                        EstiloReloj.NOCHE -> EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h)
+                        EstiloReloj.NOCHE -> EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h, clima)
                     }
                 }
             }

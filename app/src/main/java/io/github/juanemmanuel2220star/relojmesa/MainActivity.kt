@@ -12,6 +12,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.github.juanemmanuel2220star.relojmesa.ajustes.RepositorioAjustes
+import io.github.juanemmanuel2220star.relojmesa.clima.RepositorioClima
 
 /**
  * La única pantalla de la app.
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
     // `by lazy` = se crea la primera vez que se usa, y después se reutiliza el mismo.
     // applicationContext vive mientras viva la app (no solo esta pantalla).
     private val repositorio by lazy { RepositorioAjustes(applicationContext) }
+    private val repositorioClima by lazy { RepositorioClima(applicationContext) }
 
     // El sistema llama a onCreate una vez, cuando crea la ventana.
     // Es como el main() de esta pantalla.
@@ -45,7 +47,7 @@ class MainActivity : ComponentActivity() {
         // A partir de aquí, Compose dibuja la interfaz.
         setContent {
             // `::aplicarBrillo` = una referencia a la función (como un puntero a función en C).
-            AppReloj(repositorio, onBrillo = ::aplicarBrillo)
+            AppReloj(repositorio, repositorioClima, onBrillo = ::aplicarBrillo)
         }
     }
 
