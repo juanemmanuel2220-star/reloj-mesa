@@ -45,7 +45,7 @@ import io.github.juanemmanuel2220star.relojmesa.ui.colorPorId
 import java.time.LocalDateTime
 
 /** Quién hizo la app (aparece en "Acerca de"). */
-private const val AUTOR = "Juan Emmanuel"
+private const val AUTOR = "Emmanuel Luna"
 
 /** Paso de los botones − / + del horario nocturno: media hora. */
 private const val PASO_HORARIO_MIN = 30
