@@ -52,4 +52,7 @@ dependencies {
     // Animaciones (AnimatedContent, tween...). Ya venía dentro de foundation;
     // la declaramos porque la usamos directamente.
     implementation("androidx.compose.animation:animation")
+
+    // DataStore (Preferences): guarda los ajustes en un archivo, sin congelar la pantalla.
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
 }

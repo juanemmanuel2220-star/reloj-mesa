@@ -1,0 +1,62 @@
+package io.github.juanemmanuel2220star.relojmesa
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import io.github.juanemmanuel2220star.relojmesa.ajustes.Ajustes
+import io.github.juanemmanuel2220star.relojmesa.ajustes.HojaAjustes
+import io.github.juanemmanuel2220star.relojmesa.ajustes.RepositorioAjustes
+import io.github.juanemmanuel2220star.relojmesa.reloj.rememberHoraActual
+import kotlinx.coroutines.launch
+
+/**
+ * La app completa: el reloj, la hoja de ajustes encima y el guardado de ajustes.
+ *
+ * El flujo de datos va en un solo sentido:
+ *   DataStore → ajustes → pantalla  →  (el usuario toca algo)  →  guardar en DataStore → ...
+ * La pantalla nunca cambia los ajustes "a mano": los guarda, y el nuevo valor
+ * regresa solo desde DataStore. Así siempre se ve lo que está guardado.
+ */
+@Composable
+fun AppReloj(repositorio: RepositorioAjustes) {
+    // collectAsState convierte el flujo de DataStore en un estado que Compose observa.
+    // Empieza en null mientras se lee el archivo (unos milisegundos).
+    val ajustesGuardados: Ajustes? by repositorio.ajustes.collectAsState(initial = null)
+
+    val hora by rememberHoraActual()
+
+    // ¿Está abierta la hoja? rememberSaveable lo recuerda aunque gires el teléfono
+    // (al girar, Android vuelve a crear la pantalla desde cero).
+    var hojaAbierta by rememberSaveable { mutableStateOf(false) }
+
+    // Un "ámbito" para lanzar corrutinas desde la interfaz: aquí, para guardar.
+    // Si la pantalla se destruye, las corrutinas pendientes se cancelan solas.
+    val ambito = rememberCoroutineScope()
+
+    // Mientras no se hayan leído los ajustes, no dibujamos nada (la ventana ya es negra).
+    // `?: return` = "si es nulo, sal de la función aquí".
+    val ajustes = ajustesGuardados ?: return
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        PantallaReloj(
+            hora = hora,
+            ajustes = ajustes,
+            onPulsacionLarga = { hojaAbierta = true },
+        )
+        HojaAjustes(
+            visible = hojaAbierta,
+            ajustes = ajustes,
+            hora = hora,
+            estilosDisponibles = ESTILOS_DISPONIBLES,
+            onCambio = { nuevos -> ambito.launch { repositorio.guardar(nuevos) } },
+            onCerrar = { hojaAbierta = false },
+        )
+    }
+}

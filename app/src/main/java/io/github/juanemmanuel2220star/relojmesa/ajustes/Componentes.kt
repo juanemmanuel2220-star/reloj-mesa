@@ -1,0 +1,194 @@
+package io.github.juanemmanuel2220star.relojmesa.ajustes
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.juanemmanuel2220star.relojmesa.ui.Outfit
+
+// Colores de la hoja de ajustes.
+val FondoHoja = Color(0xFF121212)
+private val FondoControl = Color(0xFF1E1E1E)
+private val BordeControl = Color(0xFF2E2E2E)
+private val TextoClaro = Color(0xFFE6E6E6)
+private val TextoTenue = Color(0xFF8A8A8A)
+
+val estiloTitulo = TextStyle(fontFamily = Outfit, fontWeight = FontWeight.Normal, fontSize = 13.sp,
+    letterSpacing = 1.5.sp, color = TextoTenue)
+val estiloTexto = TextStyle(fontFamily = Outfit, fontWeight = FontWeight.Normal, fontSize = 15.sp,
+    color = TextoClaro)
+private val estiloNota = TextStyle(fontFamily = Outfit, fontWeight = FontWeight.Light, fontSize = 12.sp,
+    color = Color(0xFF6A6A6A))
+
+/** Título de una sección, en mayúsculas pequeñas: "COLOR", "ESTILO"... */
+@Composable
+fun TituloSeccion(texto: String) {
+    BasicText(
+        text = texto.uppercase(),
+        style = estiloTitulo,
+        modifier = Modifier.padding(top = 22.dp, bottom = 10.dp),
+    )
+}
+
+/** Nota pequeña y gris, por ejemplo "Se activa en la fase 6". */
+@Composable
+fun Nota(texto: String) {
+    BasicText(text = texto, style = estiloNota, modifier = Modifier.padding(top = 6.dp))
+}
+
+/**
+ * Botón en forma de pastilla, para elegir una opción entre varias.
+ *
+ * `onClick: () -> Unit` es un parámetro que es una FUNCIÓN: "algo que no recibe nada
+ * y no devuelve nada" (como un puntero a función void f(void) en C).
+ * Quien usa la pastilla decide qué pasa al tocarla.
+ */
+@Composable
+fun Pastilla(
+    texto: String,
+    seleccionada: Boolean,
+    acento: Color,
+    habilitada: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val forma = RoundedCornerShape(50)   // 50 % = extremos totalmente redondos
+    BasicText(
+        text = texto,
+        style = estiloTexto.copy(color = if (seleccionada) acento else TextoClaro, fontSize = 14.sp),
+        modifier = Modifier
+            .alpha(if (habilitada) 1f else 0.35f)          // apagada si aún no existe
+            .clip(forma)
+            .background(if (seleccionada) acento.copy(alpha = 0.16f) else FondoControl)
+            .border(1.dp, if (seleccionada) acento else BordeControl, forma)
+            .clickable(enabled = habilitada, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
+}
+
+/**
+ * Interruptor de encendido/apagado. La bolita se desliza con una animación corta.
+ * `onCambio: (Boolean) -> Unit` = una función que recibe el valor nuevo.
+ */
+@Composable
+fun Interruptor(activo: Boolean, acento: Color, onCambio: (Boolean) -> Unit) {
+    // animateDpAsState: cuando cambia el destino (0 o 20 dp), anima el valor poco a poco.
+    val desplazamiento by animateDpAsState(if (activo) 20.dp else 0.dp, label = "interruptor")
+    Box(
+        modifier = Modifier
+            .size(width = 44.dp, height = 24.dp)
+            .clip(CircleShape)
+            .background(if (activo) acento else Color(0xFF3A3A3A))
+            .clickable { onCambio(!activo) }
+            .padding(2.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = desplazamiento)
+                .size(20.dp)
+                .clip(CircleShape)
+                .background(Color.White),
+        )
+    }
+}
+
+/** Una fila con texto a la izquierda y un interruptor a la derecha. */
+@Composable
+fun FilaInterruptor(texto: String, activo: Boolean, acento: Color, onCambio: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(text = texto, style = estiloTexto, modifier = Modifier.weight(1f))
+        Interruptor(activo, acento, onCambio)
+    }
+}
+
+/** Botón redondo pequeño con un signo, para los botones − y +. */
+@Composable
+private fun BotonRedondo(signo: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .background(FondoControl)
+            .border(1.dp, BordeControl, CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(text = signo, style = estiloTexto.copy(fontSize = 18.sp))
+    }
+}
+
+/** Fila con un texto, un valor y botones − / + para cambiarlo. Ej.: "Empieza   22:00   − +". */
+@Composable
+fun FilaPasos(texto: String, valor: String, onMenos: () -> Unit, onMas: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(text = texto, style = estiloTexto, modifier = Modifier.weight(1f))
+        BotonRedondo("−", onMenos)
+        BasicText(
+            text = valor,
+            style = estiloTexto.copy(fontFeatureSettings = "tnum"),
+            modifier = Modifier.width(64.dp).padding(horizontal = 8.dp),
+        )
+        BotonRedondo("+", onMas)
+    }
+}
+
+/**
+ * Un círculo de color de la paleta, con su nombre debajo.
+ * El seleccionado lleva un anillo blanco alrededor.
+ */
+@Composable
+fun CirculoColor(nombre: String, color: Color, seleccionado: Boolean, onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top,
+        modifier = Modifier.clickable(onClick = onClick).padding(4.dp),
+    ) {
+        // Caja exterior: el anillo (solo si está seleccionado). Dentro, el círculo de color.
+        // 43 dp ≈ 64 unidades del diseño de 540 (× 0.667).
+        Box(
+            modifier = Modifier
+                .size(51.dp)
+                .border(2.dp, if (seleccionado) Color.White else Color.Transparent, CircleShape)
+                .padding(4.dp)
+                .clip(CircleShape)
+                .background(color),
+        )
+        Spacer(modifier = Modifier.size(4.dp))
+        BasicText(
+            text = nombre,
+            style = estiloTexto.copy(
+                fontSize = 11.sp,
+                color = if (seleccionado) TextoClaro else TextoTenue,
+            ),
+        )
+    }
+}

@@ -43,6 +43,7 @@ fun EstiloMinimalista(
     horizontal: Boolean,
     escala: Escala,
     colorReloj: Color,
+    formato24h: Boolean,
     ciudad: String = "MATEHUALA",
     clima: String = "--°",   // el clima de verdad llega en la fase 7
 ) {
@@ -64,9 +65,9 @@ fun EstiloMinimalista(
 
         // Centro: la hora. if/else en Kotlin también puede elegir qué dibujar.
         if (horizontal) {
-            HoraHorizontal(hora, escala, colorReloj, Modifier.align(Alignment.Center))
+            HoraHorizontal(hora, formato24h, escala, colorReloj, Modifier.align(Alignment.Center))
         } else {
-            HoraVertical(hora, escala, colorReloj, Modifier.align(Alignment.Center))
+            HoraVertical(hora, formato24h, escala, colorReloj, Modifier.align(Alignment.Center))
         }
 
         // Abajo: fecha y clima (en vertical, en dos líneas; en horizontal, en una).
@@ -115,12 +116,12 @@ private fun altoFila(escala: Escala, tamano: Int) = Modifier.height(escala.dp(ta
 
 /** Vertical: "22" arriba, "40" abajo y los segundos "· 17 ·" debajo. */
 @Composable
-private fun HoraVertical(hora: LocalDateTime, escala: Escala, color: Color, modifier: Modifier) {
+private fun HoraVertical(hora: LocalDateTime, formato24h: Boolean, escala: Escala, color: Color, modifier: Modifier) {
     val numeros = estiloNumeros(escala, tamano = 300, color = color)
     val fila = altoFila(escala, tamano = 300)
     // Column = pone a sus hijos uno debajo del otro.
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        NumeroRodillo(texto = textoHoras(hora), estilo = numeros, modifier = fila)
+        NumeroRodillo(texto = textoHoras(hora, formato24h), estilo = numeros, modifier = fila)
         NumeroRodillo(texto = textoMinutos(hora), estilo = numeros, modifier = fila)
         BasicText(
             text = "·  ${textoSegundos(hora)}  ·",
@@ -138,7 +139,7 @@ private fun HoraVertical(hora: LocalDateTime, escala: Escala, color: Color, modi
 
 /** Horizontal: "22:40" en una línea, con los segundos pequeños a la derecha. */
 @Composable
-private fun HoraHorizontal(hora: LocalDateTime, escala: Escala, color: Color, modifier: Modifier) {
+private fun HoraHorizontal(hora: LocalDateTime, formato24h: Boolean, escala: Escala, color: Color, modifier: Modifier) {
     val numeros = estiloNumeros(escala, tamano = 240, color = color)
     val fila = altoFila(escala, tamano = 240)
     // Row = pone a sus hijos uno al lado del otro.
@@ -150,7 +151,7 @@ private fun HoraHorizontal(hora: LocalDateTime, escala: Escala, color: Color, mo
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.Center,
     ) {
-        NumeroRodillo(texto = textoHoras(hora), estilo = numeros, modifier = fila)
+        NumeroRodillo(texto = textoHoras(hora, formato24h), estilo = numeros, modifier = fila)
         BasicText(
             text = ":",
             style = numeros,

@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import io.github.juanemmanuel2220star.relojmesa.ajustes.RepositorioAjustes
 
 /**
  * La única pantalla de la app.
@@ -20,6 +21,10 @@ import androidx.core.view.WindowInsetsControllerCompat
  * Nosotros heredamos de ComponentActivity y sobrescribimos (override) las que nos interesan.
  */
 class MainActivity : ComponentActivity() {
+
+    // `by lazy` = se crea la primera vez que se usa, y después se reutiliza el mismo.
+    // applicationContext vive mientras viva la app (no solo esta pantalla).
+    private val repositorio by lazy { RepositorioAjustes(applicationContext) }
 
     // El sistema llama a onCreate una vez, cuando crea la ventana.
     // Es como el main() de esta pantalla.
@@ -39,7 +44,7 @@ class MainActivity : ComponentActivity() {
 
         // A partir de aquí, Compose dibuja la interfaz.
         setContent {
-            PantallaReloj()
+            AppReloj(repositorio)
         }
     }
 

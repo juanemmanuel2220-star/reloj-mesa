@@ -11,8 +11,14 @@ val ES_MX: Locale = Locale.forLanguageTag("es-MX")
 /** Número con dos cifras: 7 → "07". */
 fun dosCifras(n: Int): String = n.toString().padStart(2, '0')
 
-/** "22" para las 22:40. (El formato de 12 h llega en la fase 3.) */
-fun textoHoras(hora: LocalDateTime): String = dosCifras(hora.hour)
+/**
+ * La hora como texto.
+ * - 24 h: siempre dos cifras: 22:40 → "22", 07:05 → "07".
+ * - 12 h: de 1 a 12, sin cero delante: 22:40 → "10", 00:15 → "12", 07:05 → "7".
+ *   La cuenta (h + 11) % 12 + 1 convierte 0→12, 13→1, 22→10 sin usar un if.
+ */
+fun textoHoras(hora: LocalDateTime, formato24h: Boolean = true): String =
+    if (formato24h) dosCifras(hora.hour) else ((hora.hour + 11) % 12 + 1).toString()
 
 /** "40" para las 22:40. */
 fun textoMinutos(hora: LocalDateTime): String = dosCifras(hora.minute)
