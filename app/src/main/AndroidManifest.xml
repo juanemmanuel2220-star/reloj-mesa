@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AndroidManifest.xml: la "ficha técnica" de la app para el sistema.
+  Le dice a Android cómo se llama, qué ícono tiene y qué pantalla abrir.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.RelojMesa">
+
+        <!--
+          La única pantalla (Activity) de la app.
+          exported="true": el lanzador del teléfono puede abrirla.
+          El intent-filter MAIN + LAUNCHER hace que aparezca en el cajón de apps.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,15 @@
+# Archivos de compilación y cachés (se regeneran solos)
+.gradle/
+.kotlin/
+build/
+app/build/
+
+# Cosas de esta computadora
+local.properties
+*.keystore
+*.jks
+
+# Editores
+.idea/
+*.iml
+.vscode/

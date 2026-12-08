@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Figura del ícono, en vector (se ve nítida en cualquier pantalla).
+  Lienzo de 108×108; el lanzador solo garantiza mostrar el círculo central de 66,
+  por eso el reloj cabe en ese centro.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Carátula: círculo de radio 24 centrado en (54, 54) -->
+    <path
+        android:strokeColor="#FFB547"
+        android:strokeWidth="4"
+        android:pathData="M54,30 A24,24 0 1,1 53.99,30 Z" />
+
+    <!-- Manecillas marcando las 10:10 -->
+    <path
+        android:strokeColor="#FFB547"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M54,54 L44,46 M54,54 L68,44" />
+</vector>

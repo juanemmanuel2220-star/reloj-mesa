@@ -1,0 +1,51 @@
+// app/build.gradle.kts: cómo se construye la app.
+// Es como un Makefile: dice qué compilar, para qué versiones de Android y con qué bibliotecas.
+
+plugins {
+    id("com.android.application")            // esto es una app (no una biblioteca)
+    id("org.jetbrains.kotlin.plugin.compose") // activa el compilador de Compose
+}
+
+android {
+    // Paquete del código Kotlin (y nombre interno de los recursos, R).
+    namespace = "io.github.juanemmanuel2220star.relojmesa"
+
+    // Compilamos contra Android 37.2 (el más nuevo estable). Compose 1.13 pide 37.1 o más.
+    // Esto NO cambia en qué teléfonos funciona la app: eso lo decide minSdk.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
+
+    defaultConfig {
+        // Identificador único de la app en el teléfono.
+        applicationId = "io.github.juanemmanuel2220star.relojmesa"
+        minSdk = 26        // Android 8.0: lo mínimo, el de tu S7 Edge
+        targetSdk = 37     // la versión para la que la probamos y optimizamos
+        versionCode = 1    // número interno; sube con cada versión publicada
+        versionName = "0.1.0"
+    }
+
+    compileOptions {
+        // Versión del lenguaje Java/Kotlin bytecode que se genera.
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true     // usamos Jetpack Compose para la interfaz
+    }
+}
+
+dependencies {
+    // BOM ("lista de materiales"): fija versiones de Compose que funcionan juntas,
+    // así las bibliotecas de Compose de abajo no llevan número de versión.
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+
+    // Permite que una Activity muestre Compose (setContent { ... }).
+    implementation("androidx.activity:activity-compose:1.13.0")
+
+    // Bloques básicos de Compose: Box, Text, Modifier.background, etc.
+    implementation("androidx.compose.foundation:foundation")
+}
