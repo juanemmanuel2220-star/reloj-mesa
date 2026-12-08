@@ -1,5 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa
 
+import io.github.juanemmanuel2220star.relojmesa.reloj.siguienteEstilo
+import io.github.juanemmanuel2220star.relojmesa.reloj.tocaCambiarEstilo
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -85,6 +88,19 @@ fun AppReloj(
     // (al entrar o salir del horario, o al elegir otro brillo). No cada segundo.
     LaunchedEffect(brillo) { onBrillo(brillo) }
 
+    // Cambio automático de estilo: se revisa una vez por minuto (cuando el minuto cambia).
+    val forzarModoNoche = ajustes.modoNocheAuto && enNoche
+    val minutoDelDia = hora.hour * 60 + hora.minute
+    // El minuto revisado la vez pasada; null recién abierta la app.
+    var minutoAnterior by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(minutoDelDia) {
+        if (tocaCambiarEstilo(minutoAnterior, minutoDelDia, ajustes.rotacionMin, pausado = forzarModoNoche)) {
+            // Guardar el nuevo estilo basta: el pager ya se desliza solo cuando el estilo guardado cambia.
+            repositorio.guardar(ajustes.copy(estilo = siguienteEstilo(ajustes.estilo)))
+        }
+        minutoAnterior = minutoDelDia
+    }
+
     // Orientación: se aplica al abrir y cada vez que cambia el ajuste.
     LaunchedEffect(ajustes.orientacion) { onOrientacion(ajustes.orientacion) }
 
@@ -99,7 +115,7 @@ fun AppReloj(
                     ambito.launch { repositorio.guardar(ajustes.copy(estilo = estilo)) }
                 }
             },
-            forzarModoNoche = ajustes.modoNocheAuto && enNoche,
+            forzarModoNoche = forzarModoNoche,
             clima = infoClima(climaGuardado),
         )
         HojaAjustes(

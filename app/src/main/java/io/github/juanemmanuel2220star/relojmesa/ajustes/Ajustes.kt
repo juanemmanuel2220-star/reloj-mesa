@@ -47,4 +47,6 @@ data class Ajustes(
     val brilloNoche: Float = 0.1f,
     /** Cambiar solo al estilo "Modo noche" durante el horario nocturno. */
     val modoNocheAuto: Boolean = false,
+    /** Cambiar de estilo automáticamente cada tantos minutos. 0 = apagado. */
+    val rotacionMin: Int = 0,
 )

@@ -1,5 +1,6 @@
 package io.github.juanemmanuel2220star.relojmesa.ajustes
 
+import io.github.juanemmanuel2220star.relojmesa.reloj.ROTACION_MAX_MIN
 import io.github.juanemmanuel2220star.relojmesa.BuildConfig
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -172,6 +173,17 @@ private fun ContenidoHoja(
         if (estilosDisponibles.size < EstiloReloj.entries.size) {
             Nota("Los estilos apagados llegan en las próximas fases.")
         }
+
+        // ---- Cambio automático de estilo ----
+        TituloSeccion("Cambio automático de estilo")
+        FilaPasos(
+            texto = "Cada",
+            valor = if (ajustes.rotacionMin == 0) "Apagado" else "${ajustes.rotacionMin} min",
+            // coerceIn: no bajar de 0 (apagado) ni pasar de 120 minutos.
+            onMenos = { onCambio(ajustes.copy(rotacionMin = (ajustes.rotacionMin - 1).coerceIn(0, ROTACION_MAX_MIN))) },
+            onMas = { onCambio(ajustes.copy(rotacionMin = (ajustes.rotacionMin + 1).coerceIn(0, ROTACION_MAX_MIN))) },
+        )
+        Nota("Pasa por Minimalista, Siete segmentos y Tarjetas en las horas redondas (con 10 min: a las 10:00, 10:10, 10:20…). Se pausa durante el modo noche automático.")
 
         // ---- Tono de las tarjetas ----
         TituloSeccion("Tono de las tarjetas")

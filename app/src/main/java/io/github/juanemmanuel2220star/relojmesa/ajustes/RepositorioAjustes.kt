@@ -45,6 +45,7 @@ class RepositorioAjustes(private val context: Context) {
         val NOCHE_FIN = intPreferencesKey("noche_fin_min")
         val BRILLO_NOCHE = floatPreferencesKey("brillo_noche")
         val MODO_NOCHE_AUTO = booleanPreferencesKey("modo_noche_auto")
+        val ROTACION_MIN = intPreferencesKey("rotacion_min")
     }
 
     /**
@@ -70,6 +71,7 @@ class RepositorioAjustes(private val context: Context) {
                 nocheFinMin = p[Claves.NOCHE_FIN] ?: defecto.nocheFinMin,
                 brilloNoche = p[Claves.BRILLO_NOCHE] ?: defecto.brilloNoche,
                 modoNocheAuto = p[Claves.MODO_NOCHE_AUTO] ?: defecto.modoNocheAuto,
+                rotacionMin = p[Claves.ROTACION_MIN] ?: defecto.rotacionMin,
             )
         }
 
@@ -89,6 +91,7 @@ class RepositorioAjustes(private val context: Context) {
             p[Claves.NOCHE_FIN] = a.nocheFinMin
             p[Claves.BRILLO_NOCHE] = a.brilloNoche
             p[Claves.MODO_NOCHE_AUTO] = a.modoNocheAuto
+            p[Claves.ROTACION_MIN] = a.rotacionMin
         }
     }
 }
