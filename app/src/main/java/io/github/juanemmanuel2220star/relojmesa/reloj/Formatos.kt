@@ -33,3 +33,13 @@ private val FORMATO_FECHA_LARGA = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM
 /** "Domingo, 6 de diciembre". Java lo da en minúscula; ponemos mayúscula a la primera letra. */
 fun fechaLarga(fecha: LocalDate): String =
     FORMATO_FECHA_LARGA.format(fecha).replaceFirstChar { it.titlecase(ES_MX) }
+
+// Abreviaturas en mayúsculas para el estilo de siete segmentos. Las armamos a mano
+// porque Java las da en minúscula y con punto ("lun.", "dic.").
+// listOf crea una lista; DIAS[0] es lunes porque java.time numera lunes = 1 ... domingo = 7.
+private val DIAS = listOf("LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM")
+private val MESES = listOf("ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC")
+
+/** "LUN 07 DIC". */
+fun fechaAbreviada(fecha: LocalDate): String =
+    "${DIAS[fecha.dayOfWeek.value - 1]} ${dosCifras(fecha.dayOfMonth)} ${MESES[fecha.monthValue - 1]}"

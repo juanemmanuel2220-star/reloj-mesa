@@ -49,6 +49,12 @@ fun AppReloj(repositorio: RepositorioAjustes) {
             hora = hora,
             ajustes = ajustes,
             onPulsacionLarga = { hojaAbierta = true },
+            onCambioEstilo = { estilo ->
+                // Solo guardamos si de verdad cambió (al abrir, el pager avisa la página inicial).
+                if (estilo != ajustes.estilo) {
+                    ambito.launch { repositorio.guardar(ajustes.copy(estilo = estilo)) }
+                }
+            },
         )
         HojaAjustes(
             visible = hojaAbierta,

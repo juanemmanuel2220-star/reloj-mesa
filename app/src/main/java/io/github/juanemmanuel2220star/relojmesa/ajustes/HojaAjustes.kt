@@ -61,7 +61,7 @@ fun HojaAjustes(
     visible: Boolean,
     ajustes: Ajustes,
     hora: LocalDateTime,
-    estilosDisponibles: Set<EstiloReloj>,
+    estilosDisponibles: List<EstiloReloj>,
     onCambio: (Ajustes) -> Unit,
     onCerrar: () -> Unit,
 ) {
@@ -95,7 +95,7 @@ fun HojaAjustes(
 private fun ContenidoHoja(
     ajustes: Ajustes,
     hora: LocalDateTime,
-    estilosDisponibles: Set<EstiloReloj>,
+    estilosDisponibles: List<EstiloReloj>,
     onCambio: (Ajustes) -> Unit,
 ) {
     val acento = colorPorId(ajustes.colorId).color
@@ -164,8 +164,9 @@ private fun ContenidoHoja(
                 )
             }
         }
+        Nota("También puedes cambiar de estilo deslizando el reloj a los lados.")
         if (estilosDisponibles.size < EstiloReloj.entries.size) {
-            Nota("Los estilos apagados llegan en las fases 4, 5 y 6. También podrás cambiar deslizando.")
+            Nota("Los estilos apagados llegan en las próximas fases.")
         }
 
         // ---- Tono de las tarjetas ----

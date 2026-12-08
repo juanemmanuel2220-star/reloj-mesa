@@ -43,3 +43,21 @@ fun rememberHoraActual(): State<LocalDateTime> =
             delay(msHastaSiguienteSegundo(System.currentTimeMillis()))
         }
     }
+
+/**
+ * Parpadeo a 1 Hz para los dos puntos: `true` los primeros 500 ms de cada segundo
+ * y `false` los otros 500 ms. El cambio es brusco (sin fundido), como un display real.
+ *
+ * Se sincroniza igual que el ticker: lee el reloj del sistema en cada vuelta y espera
+ * hasta la siguiente media marca exacta (.000 o .500). Así los puntos se encienden
+ * justo cuando cambia el segundo.
+ */
+@Composable
+fun rememberParpadeo(): State<Boolean> =
+    produceState(initialValue = true) {
+        while (true) {
+            val ahora = System.currentTimeMillis()
+            value = ahora % 1000 < 500
+            delay(500 - ahora % 500)
+        }
+    }

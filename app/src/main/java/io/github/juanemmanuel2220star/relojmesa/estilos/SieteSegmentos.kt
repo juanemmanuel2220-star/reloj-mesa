@@ -1,0 +1,246 @@
+package io.github.juanemmanuel2220star.relojmesa.estilos
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.em
+import io.github.juanemmanuel2220star.relojmesa.reloj.fechaAbreviada
+import io.github.juanemmanuel2220star.relojmesa.reloj.rememberParpadeo
+import io.github.juanemmanuel2220star.relojmesa.reloj.textoHoras
+import io.github.juanemmanuel2220star.relojmesa.reloj.textoMinutos
+import io.github.juanemmanuel2220star.relojmesa.ui.Escala
+import io.github.juanemmanuel2220star.relojmesa.ui.ShareTechMono
+import io.github.juanemmanuel2220star.relojmesa.ui.colorPorId
+import java.time.LocalDateTime
+
+/** Duración de la transición de color de cada segmento al cambiar un número. */
+private const val DURACION_SEGMENTO_MS = 400
+
+/** Tamaño de los dígitos respecto a la geometría de 140×280 (en unidades del diseño). */
+private const val TAMANO_DIGITO = 1.1f
+
+/** Los cuatro colores del estilo. */
+data class ColoresSegmentos(
+    val encendido: Color,
+    val glow: Color,
+    val apagado: Color,
+    val etiqueta: Color,
+)
+
+/**
+ * Colores según el color elegido en la paleta.
+ * Ámbar y blanco tienen colores de diseño propios; para los demás:
+ * apagado = el color al 10 % sobre negro, glow = el color al 50 % de opacidad.
+ * `lerp(a, b, t)` mezcla dos colores: t = 0 da a, t = 1 da b, t = 0.1 da "10 % de b".
+ */
+fun coloresSegmentos(colorId: String): ColoresSegmentos = when (colorId) {
+    "ambar" -> ColoresSegmentos(
+        encendido = Color(0xFFFF9A2E),
+        glow = Color(255, 140, 30).copy(alpha = 0.55f),
+        apagado = Color(0xFF1C1108),
+        etiqueta = Color(0xFFD9822A),
+    )
+    "blanco" -> ColoresSegmentos(
+        encendido = Color(0xFFF4F4F4),
+        glow = Color.White.copy(alpha = 0.45f),
+        apagado = Color(0xFF161616),
+        etiqueta = Color(0xFFB8B8B8),
+    )
+    else -> {
+        val c = colorPorId(colorId).color
+        ColoresSegmentos(
+            encendido = c,
+            glow = c.copy(alpha = 0.5f),
+            apagado = lerp(Color.Black, c, 0.10f),
+            etiqueta = lerp(Color.Black, c, 0.85f),
+        )
+    }
+}
+
+/**
+ * Estilo 2: Siete segmentos (despertador / Casio).
+ * Vertical: "22" arriba, dos puntos acostados y "40" abajo.
+ * Horizontal: "22 : 40" en una fila.
+ */
+@Composable
+fun EstiloSieteSegmentos(
+    hora: LocalDateTime,
+    horizontal: Boolean,
+    escala: Escala,
+    colorId: String,
+    formato24h: Boolean,
+    ciudad: String = "MATEHUALA",
+    clima: String = "--°",          // fase 7
+    descripcionClima: String = "",  // fase 7
+) {
+    // remember(colorId): solo recalcula los colores si cambia el color elegido.
+    val colores = remember(colorId) { coloresSegmentos(colorId) }
+
+    // En 12 h, "7" se vuelve " 7": el primer dígito queda con todo apagado.
+    val horas = textoHoras(hora, formato24h).padStart(2, ' ')
+    val minutos = textoMinutos(hora)
+
+    val altoDigito = escala.dp(ALTO_DIGITO * TAMANO_DIGITO)
+    val separacion = escala.dp(36)  // entre los dos dígitos de un número
+
+    Box(modifier = Modifier.fillMaxSize().padding(escala.dp(40))) {
+        val estiloEtiqueta = TextStyle(
+            fontFamily = ShareTechMono,
+            fontSize = escala.sp(24),
+            letterSpacing = 0.08.em,
+            color = colores.etiqueta,
+        )
+        BasicText(fechaAbreviada(hora.toLocalDate()), Modifier.align(Alignment.TopStart), estiloEtiqueta)
+        BasicText(ciudad, Modifier.align(Alignment.TopEnd), estiloEtiqueta)
+        BasicText(clima, Modifier.align(Alignment.BottomStart), estiloEtiqueta)
+        BasicText(descripcionClima.uppercase(), Modifier.align(Alignment.BottomEnd), estiloEtiqueta)
+
+        if (horizontal) {
+            Row(
+                modifier = Modifier.align(Alignment.Center),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(escala.dp(24)),
+            ) {
+                ParDeDigitos(horas, colores, altoDigito, separacion)
+                DosPuntos(apilados = true, colores = colores, altoDigito = altoDigito)
+                ParDeDigitos(minutos, colores, altoDigito, separacion)
+            }
+        } else {
+            Column(
+                modifier = Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(escala.dp(18)),
+            ) {
+                ParDeDigitos(horas, colores, altoDigito, separacion)
+                DosPuntos(apilados = false, colores = colores, altoDigito = altoDigito)
+                ParDeDigitos(minutos, colores, altoDigito, separacion)
+            }
+        }
+    }
+}
+
+/** Dos dígitos lado a lado ("22"). */
+@Composable
+private fun ParDeDigitos(texto: String, colores: ColoresSegmentos, altoDigito: Dp, separacion: Dp) {
+    Row(horizontalArrangement = Arrangement.spacedBy(separacion)) {
+        Digito(texto[0], colores, altoDigito)
+        Digito(texto[1], colores, altoDigito)
+    }
+}
+
+/**
+ * Un dígito de siete segmentos, dibujado en un Canvas (un lienzo donde pintamos
+ * figuras nosotros mismos, como con una biblioteca de gráficos en C).
+ */
+@Composable
+private fun Digito(caracter: Char, colores: ColoresSegmentos, alto: Dp) {
+    val encendidos = segmentosEncendidos(caracter)
+
+    // Para cada segmento, un "nivel" de 0 (apagado) a 1 (encendido).
+    // animateFloatAsState: cuando el destino cambia (0 ↔ 1), el nivel viaja poco a poco
+    // en 400 ms. Así los segmentos que se apagan se desvanecen y los que se prenden
+    // se encienden de a poco. Los que no cambian, ni se mueven.
+    val niveles = encendidos.map { encendido ->
+        animateFloatAsState(
+            targetValue = if (encendido) 1f else 0f,
+            animationSpec = tween(DURACION_SEGMENTO_MS),
+            label = "segmento",
+        )
+    }
+
+    Canvas(modifier = Modifier.size(width = alto * (ANCHO_DIGITO / ALTO_DIGITO), height = alto)) {
+        // u = cuántos píxeles mide una unidad del dígito de 140×280.
+        val u = size.height / ALTO_DIGITO
+        // forEachIndexed recorre la lista dándonos el índice i y el elemento r.
+        // Leer niveles[i].value AQUÍ (al dibujar) hace que la animación solo vuelva
+        // a pintar el lienzo, sin recalcular el resto de la pantalla.
+        GEOMETRIA.forEachIndexed { i, r ->
+            dibujarSegmento(r.x, r.y, r.ancho, r.alto, RADIO_ESQUINA, niveles[i].value, colores, u)
+        }
+    }
+}
+
+/**
+ * Capas del resplandor: (cuántas unidades crece, opacidad relativa).
+ * En Android 8 no hay desenfoque para figuras, así que el resplandor se imita
+ * dibujando el segmento varias veces, cada vez más grande y más transparente.
+ */
+private val CAPAS_GLOW = listOf(3f to 0.45f, 7f to 0.25f, 12f to 0.12f, 18f to 0.06f)
+
+/**
+ * Pinta un segmento (o un punto) con su resplandor.
+ * `DrawScope.` delante del nombre = una función de EXTENSIÓN: se usa dentro de un
+ * Canvas como si fuera parte de él (tiene acceso a drawRoundRect, size, etc.).
+ */
+private fun DrawScope.dibujarSegmento(
+    x: Float, y: Float, ancho: Float, alto: Float, radio: Float,
+    nivel: Float, colores: ColoresSegmentos, u: Float,
+) {
+    // 1) El resplandor, solo si el segmento está (algo) encendido.
+    if (nivel > 0f) {
+        for ((crece, opacidad) in CAPAS_GLOW) {
+            drawRoundRect(
+                color = colores.glow.copy(alpha = colores.glow.alpha * opacidad * nivel),
+                topLeft = Offset((x - crece) * u, (y - crece) * u),
+                size = Size((ancho + 2 * crece) * u, (alto + 2 * crece) * u),
+                cornerRadius = CornerRadius((radio + crece) * u),
+            )
+        }
+    }
+    // 2) El segmento: mezcla entre el color apagado y el encendido según el nivel.
+    drawRoundRect(
+        color = lerp(colores.apagado, colores.encendido, nivel),
+        topLeft = Offset(x * u, y * u),
+        size = Size(ancho * u, alto * u),
+        cornerRadius = CornerRadius(radio * u),
+    )
+}
+
+/** Lado de cada punto de los dos puntos, en unidades del dígito. */
+private const val LADO_PUNTO = 22f
+
+/**
+ * Los dos puntos que parpadean a 1 Hz.
+ * apilados = true: uno encima del otro (horizontal). false: lado a lado (vertical).
+ */
+@Composable
+private fun DosPuntos(apilados: Boolean, colores: ColoresSegmentos, altoDigito: Dp) {
+    val visible by rememberParpadeo()
+    val unidad = altoDigito / ALTO_DIGITO   // tamaño de una unidad del dígito, en dp
+
+    // Tamaño del lienzo: 60 × 280 si van apilados, 280 × 60 si van lado a lado.
+    val modificador = if (apilados) Modifier.size(unidad * 60f, altoDigito)
+    else Modifier.size(altoDigito, unidad * 60f)
+
+    Canvas(modifier = modificador) {
+        val u = size.minDimension / 60f
+        val nivel = if (visible) 1f else 0f   // cambio brusco: sin animación
+        val mitad = LADO_PUNTO / 2
+        // Centros de los dos puntos (en unidades): a ±50 del centro del dígito.
+        val centros = if (apilados) listOf(30f to 90f, 30f to 190f) else listOf(90f to 30f, 190f to 30f)
+        for ((cx, cy) in centros) {
+            dibujarSegmento(cx - mitad, cy - mitad, LADO_PUNTO, LADO_PUNTO, mitad, nivel, colores, u)
+        }
+    }
+}
