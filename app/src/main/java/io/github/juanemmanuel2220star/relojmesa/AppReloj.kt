@@ -1,8 +1,10 @@
 package io.github.juanemmanuel2220star.relojmesa
 
+import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +15,7 @@ import androidx.compose.ui.Modifier
 import io.github.juanemmanuel2220star.relojmesa.ajustes.Ajustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.HojaAjustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.RepositorioAjustes
+import io.github.juanemmanuel2220star.relojmesa.reloj.esHorarioNocturno
 import io.github.juanemmanuel2220star.relojmesa.reloj.rememberHoraActual
 import kotlinx.coroutines.launch
 
@@ -25,7 +28,7 @@ import kotlinx.coroutines.launch
  * regresa solo desde DataStore. Así siempre se ve lo que está guardado.
  */
 @Composable
-fun AppReloj(repositorio: RepositorioAjustes) {
+fun AppReloj(repositorio: RepositorioAjustes, onBrillo: (Float) -> Unit) {
     // collectAsState convierte el flujo de DataStore en un estado que Compose observa.
     // Empieza en null mientras se lee el archivo (unos milisegundos).
     val ajustesGuardados: Ajustes? by repositorio.ajustes.collectAsState(initial = null)
@@ -44,6 +47,15 @@ fun AppReloj(repositorio: RepositorioAjustes) {
     // `?: return` = "si es nulo, sal de la función aquí".
     val ajustes = ajustesGuardados ?: return
 
+    // ¿Estamos en el horario nocturno? Se recalcula cada segundo, junto con la hora.
+    val enNoche = esHorarioNocturno(hora.toLocalTime(), ajustes.nocheInicioMin, ajustes.nocheFinMin)
+
+    // Brillo deseado: el nocturno durante el horario nocturno; si no, el normal del teléfono.
+    val brillo = if (enNoche) ajustes.brilloNoche else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+    // LaunchedEffect(brillo): se ejecuta al inicio y cada vez que `brillo` cambia
+    // (al entrar o salir del horario, o al elegir otro brillo). No cada segundo.
+    LaunchedEffect(brillo) { onBrillo(brillo) }
+
     Box(modifier = Modifier.fillMaxSize()) {
         PantallaReloj(
             hora = hora,
@@ -55,6 +67,7 @@ fun AppReloj(repositorio: RepositorioAjustes) {
                     ambito.launch { repositorio.guardar(ajustes.copy(estilo = estilo)) }
                 }
             },
+            forzarModoNoche = ajustes.modoNocheAuto && enNoche,
         )
         HojaAjustes(
             visible = hojaAbierta,

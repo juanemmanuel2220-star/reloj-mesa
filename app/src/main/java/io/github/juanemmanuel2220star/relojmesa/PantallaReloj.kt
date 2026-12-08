@@ -1,5 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,6 +22,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import io.github.juanemmanuel2220star.relojmesa.ajustes.Ajustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.EstiloReloj
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloMinimalista
+import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloModoNoche
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloSieteSegmentos
 import io.github.juanemmanuel2220star.relojmesa.estilos.EstiloTarjetas
 import io.github.juanemmanuel2220star.relojmesa.ui.Escala
@@ -27,11 +30,12 @@ import io.github.juanemmanuel2220star.relojmesa.ui.colorPorId
 import java.time.LocalDateTime
 import kotlin.math.min
 
-/** Los estilos que ya existen, en el orden en que aparecen al deslizar. Cada fase agrega el suyo. */
+/** Los estilos, en el orden en que aparecen al deslizar. */
 val ESTILOS_DISPONIBLES: List<EstiloReloj> = listOf(
     EstiloReloj.MINIMALISTA,
     EstiloReloj.SEGMENTOS,
     EstiloReloj.TARJETAS,
+    EstiloReloj.NOCHE,
 )
 
 /**
@@ -40,6 +44,8 @@ val ESTILOS_DISPONIBLES: List<EstiloReloj> = listOf(
  *
  * - Una pulsación larga en cualquier parte llama a `onPulsacionLarga` (abre los ajustes).
  * - Al terminar de deslizar a otro estilo, llama a `onCambioEstilo` (para guardarlo).
+ * - Si `forzarModoNoche` es verdadero (modo noche automático en horario nocturno),
+ *   muestra el modo noche en lugar de las páginas.
  */
 @Composable
 fun PantallaReloj(
@@ -47,6 +53,7 @@ fun PantallaReloj(
     ajustes: Ajustes,
     onPulsacionLarga: () -> Unit,
     onCambioEstilo: (EstiloReloj) -> Unit,
+    forzarModoNoche: Boolean,
 ) {
     val vibracion = LocalHapticFeedback.current
 
@@ -99,34 +106,43 @@ fun PantallaReloj(
         val escala = Escala(dpPorUnidad, LocalDensity.current)
         val colorReloj = colorPorId(ajustes.colorId).color
 
-        // HorizontalPager: páginas una al lado de otra; se cambian deslizando a los lados.
-        // La lambda recibe el número de página y dibuja lo que va en ella.
-        HorizontalPager(state = estadoPager, modifier = Modifier.fillMaxSize()) { pagina ->
-            // `when` es como un switch de C, pero sin "break" y revisa que cubras todos los casos.
-            when (ESTILOS_DISPONIBLES[pagina]) {
-                EstiloReloj.SEGMENTOS -> EstiloSieteSegmentos(
-                    hora = hora,
-                    horizontal = horizontal,
-                    escala = escala,
-                    colorId = ajustes.colorId,
-                    formato24h = ajustes.formato24h,
-                )
-                EstiloReloj.TARJETAS -> EstiloTarjetas(
-                    hora = hora,
-                    horizontal = horizontal,
-                    escala = escala,
-                    colorReloj = colorReloj,
-                    tono = ajustes.tonoTarjetas,
-                    formato24h = ajustes.formato24h,
-                )
-                // Mientras un estilo no exista, se muestra el Minimalista.
-                else -> EstiloMinimalista(
-                    hora = hora,
-                    horizontal = horizontal,
-                    escala = escala,
-                    colorReloj = colorReloj,
-                    formato24h = ajustes.formato24h,
-                )
+        // Crossfade: fundido de 1.2 s entre el reloj normal y el modo noche automático.
+        Crossfade(targetState = forzarModoNoche, animationSpec = tween(1200), label = "nocheAuto") { forzar ->
+            if (forzar) {
+                // Modo noche automático: se muestra el modo noche sin cambiar el estilo guardado.
+                // Al terminar el horario nocturno, vuelve solo al estilo que tenías.
+                EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h)
+            } else {
+                // HorizontalPager: páginas una al lado de otra; se cambian deslizando a los lados.
+                // La lambda recibe el número de página y dibuja lo que va en ella.
+                HorizontalPager(state = estadoPager, modifier = Modifier.fillMaxSize()) { pagina ->
+                    // `when` es como un switch de C, pero sin "break" y revisa que cubras todos los casos.
+                    when (ESTILOS_DISPONIBLES[pagina]) {
+                        EstiloReloj.MINIMALISTA -> EstiloMinimalista(
+                            hora = hora,
+                            horizontal = horizontal,
+                            escala = escala,
+                            colorReloj = colorReloj,
+                            formato24h = ajustes.formato24h,
+                        )
+                        EstiloReloj.SEGMENTOS -> EstiloSieteSegmentos(
+                            hora = hora,
+                            horizontal = horizontal,
+                            escala = escala,
+                            colorId = ajustes.colorId,
+                            formato24h = ajustes.formato24h,
+                        )
+                        EstiloReloj.TARJETAS -> EstiloTarjetas(
+                            hora = hora,
+                            horizontal = horizontal,
+                            escala = escala,
+                            colorReloj = colorReloj,
+                            tono = ajustes.tonoTarjetas,
+                            formato24h = ajustes.formato24h,
+                        )
+                        EstiloReloj.NOCHE -> EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h)
+                    }
+                }
             }
         }
     }

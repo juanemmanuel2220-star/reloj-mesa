@@ -231,7 +231,7 @@ private fun ContenidoHoja(
             acento = acento,
             onCambio = { activo -> onCambio(ajustes.copy(modoNocheAuto = activo)) },
         )
-        Nota("El horario, el brillo y el modo noche automático se activan en la fase 6.")
+        Nota("En el horario nocturno la pantalla baja al brillo elegido y, si activas esto, cambia sola al modo noche.")
 
         Spacer(modifier = Modifier.height(28.dp))
     }

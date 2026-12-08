@@ -110,7 +110,8 @@ fun Interruptor(activo: Boolean, acento: Color, onCambio: (Boolean) -> Unit) {
                 .offset(x = desplazamiento)
                 .size(20.dp)
                 .clip(CircleShape)
-                .background(Color.White),
+                // Encendido: bolita oscura (se ve bien sobre cualquier color, incluso el blanco).
+                .background(if (activo) FondoHoja else Color.White),
         )
     }
 }

@@ -44,7 +44,8 @@ class MainActivity : ComponentActivity() {
 
         // A partir de aquí, Compose dibuja la interfaz.
         setContent {
-            AppReloj(repositorio)
+            // `::aplicarBrillo` = una referencia a la función (como un puntero a función en C).
+            AppReloj(repositorio, onBrillo = ::aplicarBrillo)
         }
     }
 
@@ -77,6 +78,21 @@ class MainActivity : ComponentActivity() {
             // pero en API 26 es la única que hay. @Suppress calla ese aviso aquí.
             @Suppress("DEPRECATION")
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
+        }
+    }
+
+    /**
+     * Brillo de ESTA ventana (no cambia el ajuste de brillo del teléfono).
+     * - Un valor de 0.0 a 1.0 fija el brillo mientras la app está al frente.
+     * - BRIGHTNESS_OVERRIDE_NONE (-1) devuelve el control al brillo normal del teléfono.
+     * No necesita permisos. Al salir de la app, el teléfono vuelve a su brillo de siempre.
+     */
+    private fun aplicarBrillo(valor: Float) {
+        // `attributes` son los parámetros de la ventana. Se copian, se cambian y se vuelven a asignar.
+        val parametros = window.attributes
+        if (parametros.screenBrightness != valor) {
+            parametros.screenBrightness = valor
+            window.attributes = parametros
         }
     }
 
