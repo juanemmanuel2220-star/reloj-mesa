@@ -48,4 +48,8 @@ dependencies {
 
     // Bloques básicos de Compose: Box, Text, Modifier.background, etc.
     implementation("androidx.compose.foundation:foundation")
+
+    // Animaciones (AnimatedContent, tween...). Ya venía dentro de foundation;
+    // la declaramos porque la usamos directamente.
+    implementation("androidx.compose.animation:animation")
 }
