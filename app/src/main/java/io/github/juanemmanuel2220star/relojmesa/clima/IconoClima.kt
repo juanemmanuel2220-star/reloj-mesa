@@ -94,8 +94,22 @@ fun TextoClima(clima: InfoClima, estilo: TextStyle, tamanoIcono: Dp, espacio: Dp
         val texto = if (clima.descripcion.isEmpty()) clima.temperatura
         else "${clima.temperatura} ${clima.descripcion}"
         BasicText(text = texto, style = estilo)
+        // Crédito de Open-Meteo junto a sus datos (lo pide su licencia CC BY 4.0).
+        // Solo si hay datos: con "--°" no se muestra nada de ellos.
+        if (clima.icono != null) {
+            BasicText(text = "· $CREDITO_CLIMA", style = estiloCredito(estilo))
+        }
     }
 }
+
+/** Nombre del proveedor del clima, para el crédito junto a los datos. */
+const val CREDITO_CLIMA = "Open-Meteo"
+
+/** El crédito va más chico y más tenue que el texto del clima, para no distraer. */
+fun estiloCredito(estilo: TextStyle): TextStyle = estilo.copy(
+    fontSize = estilo.fontSize * 0.7f,
+    color = estilo.color.copy(alpha = 0.55f),
+)
 
 /**
  * Bloque de abajo de los estilos: la fecha y el clima.

@@ -1,5 +1,11 @@
 package io.github.juanemmanuel2220star.relojmesa.ajustes
 
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,6 +66,34 @@ fun TituloSeccion(texto: String) {
 fun Nota(texto: String) {
     BasicText(text = texto, style = estiloNota, modifier = Modifier.padding(top = 6.dp))
 }
+
+/**
+ * Nota con partes que son enlaces. Cada parte es un par (texto, dirección):
+ * si la dirección es null es texto normal; si no, un enlace subrayado que abre el navegador.
+ *
+ *   NotaConEnlaces("Datos: " to null, "Open-Meteo.com" to "https://open-meteo.com/")
+ *
+ * `a to b` crea un par (Pair) con a y b, como un struct de dos campos en C.
+ * `vararg`: acepta cualquier cantidad de argumentos, como printf(...) en C.
+ */
+@Composable
+fun NotaConEnlaces(vararg partes: Pair<String, String?>) {
+    // buildAnnotatedString arma un texto con "marcas": aquí, qué pedazos son enlaces.
+    val texto = buildAnnotatedString {
+        for ((parte, url) in partes) {   // desarma cada par en sus dos valores
+            if (url == null) {
+                append(parte)
+            } else {
+                // LinkAnnotation.Url: al tocarlo, Compose abre la dirección en el navegador.
+                withLink(LinkAnnotation.Url(url, TextLinkStyles(style = estiloEnlace))) { append(parte) }
+            }
+        }
+    }
+    BasicText(text = texto, style = estiloNota, modifier = Modifier.padding(top = 6.dp))
+}
+
+/** Enlaces: subrayados y un poco más claros que la nota. */
+private val estiloEnlace = SpanStyle(color = Color(0xFFCFCFCF), textDecoration = TextDecoration.Underline)
 
 /**
  * Botón en forma de pastilla, para elegir una opción entre varias.

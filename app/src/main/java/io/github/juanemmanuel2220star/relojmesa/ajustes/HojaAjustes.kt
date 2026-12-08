@@ -242,8 +242,25 @@ private fun ContenidoHoja(
         TituloSeccion("Acerca de")
         Nota("Reloj de mesa ${BuildConfig.VERSION_NAME} · gratis, sin anuncios y de código abierto.")
         Nota("Hecho por $AUTOR.")
-        Nota("Datos del clima: Open-Meteo.com (licencia CC BY 4.0).")
-        Nota("Fuentes: Outfit, Oswald y Share Tech Mono (SIL Open Font License 1.1).")
+        // Lo que piden las licencias: crédito con enlace a la fuente y a la licencia,
+        // y avisar si los datos se cambiaron (CC BY 4.0).
+        NotaConEnlaces(
+            "Datos del clima: " to null,
+            "Open-Meteo.com" to "https://open-meteo.com/",
+            ", con licencia " to null,
+            "CC BY 4.0" to "https://creativecommons.org/licenses/by/4.0/",
+            ". La temperatura se muestra redondeada y la descripción, traducida al español." to null,
+        )
+        NotaConEnlaces(
+            "Fuentes: Outfit, Oswald y Share Tech Mono, con licencia " to null,
+            "SIL OFL 1.1" to "https://openfontlicense.org/",
+            "." to null,
+        )
+        NotaConEnlaces(
+            "Hecha con Kotlin, Jetpack Compose y AndroidX, con licencia " to null,
+            "Apache 2.0" to "https://www.apache.org/licenses/LICENSE-2.0",
+            "." to null,
+        )
 
         Spacer(modifier = Modifier.height(28.dp))
     }

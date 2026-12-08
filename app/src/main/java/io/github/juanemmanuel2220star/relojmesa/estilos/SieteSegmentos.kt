@@ -1,5 +1,8 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import io.github.juanemmanuel2220star.relojmesa.clima.CREDITO_CLIMA
+import io.github.juanemmanuel2220star.relojmesa.clima.estiloCredito
 import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
 import io.github.juanemmanuel2220star.relojmesa.clima.SIN_CLIMA
 import androidx.compose.animation.core.animateFloatAsState
@@ -114,8 +117,23 @@ fun EstiloSieteSegmentos(
         )
         BasicText(fechaAbreviada(hora.toLocalDate()), Modifier.align(Alignment.TopStart), estiloEtiqueta)
         BasicText(ciudad, Modifier.align(Alignment.TopEnd), estiloEtiqueta)
-        BasicText(clima.temperatura, Modifier.align(Alignment.BottomStart), estiloEtiqueta)
-        BasicText(clima.descripcion.uppercase(), Modifier.align(Alignment.BottomEnd), estiloEtiqueta)
+        // Abajo: temperatura a la izquierda, descripción a la derecha y, si hay datos,
+        // el crédito de Open-Meteo en su propia línea debajo (lo pide su licencia).
+        // En una línea aparte para que no se encime con descripciones largas
+        // como "MAYORMENTE DESPEJADO".
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+            horizontalAlignment = Alignment.End,
+        ) {
+            // SpaceBetween: el primero pegado a la izquierda y el último a la derecha.
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                BasicText(clima.temperatura, style = estiloEtiqueta)
+                BasicText(clima.descripcion.uppercase(), style = estiloEtiqueta)
+            }
+            if (clima.icono != null) {
+                BasicText(CREDITO_CLIMA.uppercase(), style = estiloCredito(estiloEtiqueta))
+            }
+        }
 
         if (horizontal) {
             Row(
