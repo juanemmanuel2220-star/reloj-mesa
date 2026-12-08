@@ -1,5 +1,9 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import io.github.juanemmanuel2220star.relojmesa.clima.CREDITO_CLIMA
 import io.github.juanemmanuel2220star.relojmesa.clima.estiloCredito
@@ -188,14 +192,35 @@ private fun Digito(caracter: Char, colores: ColoresSegmentos, alto: Dp) {
         )
     }
 
-    Canvas(modifier = Modifier.size(width = alto * (ANCHO_DIGITO / ALTO_DIGITO), height = alto)) {
-        // u = cuántos píxeles mide una unidad del dígito de 140×280.
-        val u = size.height / ALTO_DIGITO
-        // forEachIndexed recorre la lista dándonos el índice i y el elemento r.
-        // Leer niveles[i].value AQUÍ (al dibujar) hace que la animación solo vuelva
-        // a pintar el lienzo, sin recalcular el resto de la pantalla.
-        GEOMETRIA.forEachIndexed { i, r ->
-            dibujarSegmento(r.x, r.y, r.ancho, r.alto, RADIO_ESQUINA, niveles[i].value, colores, u)
+    val ancho = alto * (ANCHO_DIGITO / ALTO_DIGITO)
+    // El resplandor más grande sobresale MARGEN_GLOW unidades fuera del dígito.
+    val margen = alto * (MARGEN_GLOW / ALTO_DIGITO)
+
+    Canvas(
+        modifier = Modifier
+            // 1) El lugar que ocupa en el acomodo: el mismo de siempre (el diseño no cambia).
+            .size(width = ancho, height = alto)
+            // 2) Pero el lienzo mide un margen más por cada lado, centrado:
+            //    sobresale de su lugar para que quepa el resplandor.
+            .requiredSize(width = ancho + margen * 2, height = alto + margen * 2)
+            // 3) Imagen guardada: Compose pinta el dígito UNA vez en una imagen y en cada
+            //    cuadro solo la pega. Solo se vuelve a pintar cuando cambia el dígito.
+            //    Así el parpadeo de los dos puntos y el movimiento contra quemado ya no
+            //    repintan las 35 figuras con resplandor de cada dígito.
+            //    (Como en un juego en C con SDL: dibujar el sprite una vez en una textura
+            //    y luego solo copiar la textura.)
+            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen),
+    ) {
+        // u = cuántos píxeles mide una unidad del dígito de 140×280 (más su margen).
+        val u = size.height / (ALTO_DIGITO + MARGEN_GLOW * 2)
+        // translate: corre el origen al margen, para dibujar el dígito como siempre.
+        translate(left = MARGEN_GLOW * u, top = MARGEN_GLOW * u) {
+            // forEachIndexed recorre la lista dándonos el índice i y el elemento r.
+            // Leer niveles[i].value AQUÍ (al dibujar) hace que la animación solo vuelva
+            // a pintar el lienzo, sin recalcular el resto de la pantalla.
+            GEOMETRIA.forEachIndexed { i, r ->
+                dibujarSegmento(r.x, r.y, r.ancho, r.alto, RADIO_ESQUINA, niveles[i].value, colores, u)
+            }
         }
     }
 }
@@ -206,6 +231,9 @@ private fun Digito(caracter: Char, colores: ColoresSegmentos, alto: Dp) {
  * dibujando el segmento varias veces, cada vez más grande y más transparente.
  */
 private val CAPAS_GLOW = listOf(3f to 0.45f, 7f to 0.25f, 12f to 0.12f, 18f to 0.06f)
+
+/** Lo que más sobresale el resplandor fuera del segmento (la última capa). */
+private val MARGEN_GLOW = CAPAS_GLOW.maxOf { it.first }
 
 /**
  * Pinta un segmento (o un punto) con su resplandor.
