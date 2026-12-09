@@ -26,6 +26,17 @@ Free, ad-free and open source. The app's interface is in Spanish.
 - **Always on**, and shown over the lock screen.
 - **Settings** open with a long press anywhere.
 
+## Download
+
+Download the APK from the **[latest release](https://github.com/juanemmanuel2220-star/reloj-mesa/releases/latest)** and install it on a phone with Android 8.0 or newer.
+Android will ask you to allow installing apps from unknown sources.
+
+To check that the APK is genuine, its signing certificate must have this SHA-256 fingerprint:
+
+```
+69:95:34:07:C6:E3:E0:76:36:26:DD:3B:16:15:A0:A4:86:4F:F1:DF:8F:91:B0:06:3E:A5:1E:57:59:21:0A:B3
+```
+
 ## Screenshots
 
 | Minimalist | Seven-segment | Flip cards | Night mode |

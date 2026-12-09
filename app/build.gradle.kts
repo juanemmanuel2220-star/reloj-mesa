@@ -1,6 +1,16 @@
 // app/build.gradle.kts: cómo se construye la app.
 // Es como un Makefile: dice qué compilar, para qué versiones de Android y con qué bibliotecas.
 
+import java.util.Properties
+
+// Firma de la versión release. La llave y su contraseña viven FUERA del repositorio,
+// en ~/.config/reloj-mesa/, y nunca se suben a GitHub. Si ese archivo no existe
+// (por ejemplo, alguien que clona el proyecto), la versión release sale sin firmar.
+val archivoFirma = File(System.getProperty("user.home"), ".config/reloj-mesa/firma.properties")
+val firma = Properties().apply {
+    if (archivoFirma.exists()) archivoFirma.inputStream().use { load(it) }
+}
+
 plugins {
     id("com.android.application")            // esto es una app (no una biblioteca)
     id("org.jetbrains.kotlin.plugin.compose") // activa el compilador de Compose
@@ -27,12 +37,24 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        if (archivoFirma.exists()) {
+            create("release") {
+                storeFile = file(firma.getProperty("storeFile"))
+                storePassword = firma.getProperty("storePassword")
+                keyAlias = firma.getProperty("keyAlias")
+                keyPassword = firma.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         // La versión para publicar. R8 optimiza y encoge el código: quita lo que no se usa
         // y simplifica el resto. Con Compose, la diferencia de fluidez frente a debug es grande.
         release {
             isMinifyEnabled = true      // R8: optimizar y quitar código sin usar
             isShrinkResources = true    // quitar recursos sin usar (solo funciona con R8)
+            if (archivoFirma.exists()) signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

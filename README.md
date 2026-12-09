@@ -26,6 +26,17 @@ Gratis, sin anuncios y de código abierto.
 - **Siempre encendida** y visible sobre la pantalla de bloqueo.
 - **Ajustes** con una pulsación larga en cualquier parte.
 
+## Descargar
+
+Descarga el APK de la **[última versión](https://github.com/juanemmanuel2220-star/reloj-mesa/releases/latest)** e instálalo en un teléfono con Android 8.0 o más nuevo.
+Android te pedirá permiso para instalar apps de fuentes desconocidas.
+
+Para comprobar que el APK es original, su certificado de firma debe tener esta huella SHA-256:
+
+```
+69:95:34:07:C6:E3:E0:76:36:26:DD:3B:16:15:A0:A4:86:4F:F1:DF:8F:91:B0:06:3E:A5:1E:57:59:21:0A:B3
+```
+
 ## Capturas
 
 | Minimalista | Siete segmentos | Tarjetas | Modo noche |
