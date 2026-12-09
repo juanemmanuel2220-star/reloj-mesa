@@ -23,8 +23,8 @@ android {
         applicationId = "io.github.juanemmanuel2220star.relojmesa"
         minSdk = 26        // Android 8.0: lo mínimo, el de tu S7 Edge
         targetSdk = 37     // la versión para la que la probamos y optimizamos
-        versionCode = 9    // número interno; sube con cada versión publicada
-        versionName = "0.9.0"
+        versionCode = 10   // número interno; sube con cada versión publicada
+        versionName = "1.0.0"
     }
 
     buildTypes {
@@ -69,4 +69,8 @@ dependencies {
 
     // DataStore (Preferences): guarda los ajustes en un archivo, sin congelar la pantalla.
     implementation("androidx.datastore:datastore-preferences:1.3.0")
+
+    // Pruebas unitarias: corren en la computadora (sin teléfono) con ./gradlew test.
+    // testImplementation = solo para las pruebas; NO entra en la app.
+    testImplementation("junit:junit:4.13.2")
 }
