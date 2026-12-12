@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -215,25 +217,37 @@ fun FilaPasos(texto: String, valor: String, onMenos: () -> Unit, onMas: () -> Un
  * El seleccionado lleva un anillo blanco alrededor.
  */
 @Composable
-fun CirculoColor(nombre: String, color: Color, seleccionado: Boolean, onClick: () -> Unit) {
+fun CirculoColor(
+    nombre: String,
+    color: Color,
+    seleccionado: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
-        modifier = Modifier.clickable(onClick = onClick).padding(4.dp),
+        modifier = modifier.clickable(onClick = onClick).padding(4.dp),
     ) {
         // Caja exterior: el anillo (solo si está seleccionado). Dentro, el círculo de color.
-        // 43 dp ≈ 64 unidades del diseño de 540 (× 0.667).
+        // Mide 51 dp, o menos si la columna es más angosta (pantallas chicas):
+        // widthIn(max) pone el tope y aspectRatio(1f) la hace cuadrada (alto = ancho).
         Box(
             modifier = Modifier
-                .size(51.dp)
+                .widthIn(max = 51.dp)
+                .aspectRatio(1f)
                 .border(2.dp, if (seleccionado) Color.White else Color.Transparent, CircleShape)
                 .padding(4.dp)
                 .clip(CircleShape)
                 .background(color),
         )
         Spacer(modifier = Modifier.size(4.dp))
+        // Un solo renglón. Si con la letra grande del sistema el nombre no cabe,
+        // autoSize baja el tamaño (hasta 7 sp) en lugar de partir la palabra.
         BasicText(
             text = nombre,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
             style = estiloTexto.copy(
                 fontSize = 11.sp,
                 color = if (seleccionado) TextoClaro else TextoTenue,

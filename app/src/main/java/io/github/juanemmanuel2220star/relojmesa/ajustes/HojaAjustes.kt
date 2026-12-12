@@ -160,11 +160,14 @@ private fun ContenidoHoja(
         PALETA.chunked(5).forEach { fila ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 fila.forEach { c ->
+                    // weight(1f): cada color recibe 1/5 del ancho, aunque la pantalla sea angosta
+                    // o la letra del sistema sea grande; así ninguno se sale por la derecha.
                     CirculoColor(
                         nombre = c.nombre,
                         color = c.color,
                         seleccionado = c.id == ajustes.colorId,
                         onClick = { onCambio(ajustes.copy(colorId = c.id)) },
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
