@@ -57,6 +57,7 @@ fun PantallaReloj(
     onCambioEstilo: (EstiloReloj) -> Unit,
     forzarModoNoche: Boolean,
     clima: InfoClima,
+    ciudad: String,
 ) {
     val vibracion = LocalHapticFeedback.current
 
@@ -134,6 +135,7 @@ fun PantallaReloj(
                             colorReloj = colorReloj,
                             formato24h = ajustes.formato24h,
                             clima = clima,
+                            ciudad = ciudad,
                         )
                         EstiloReloj.SEGMENTOS -> EstiloSieteSegmentos(
                             hora = hora,
@@ -142,6 +144,7 @@ fun PantallaReloj(
                             colorId = ajustes.colorId,
                             formato24h = ajustes.formato24h,
                             clima = clima,
+                            ciudad = ciudad,
                         )
                         EstiloReloj.TARJETAS -> EstiloTarjetas(
                             hora = hora,
@@ -151,6 +154,7 @@ fun PantallaReloj(
                             tono = ajustes.tonoTarjetas,
                             formato24h = ajustes.formato24h,
                             clima = clima,
+                            ciudad = ciudad,
                         )
                         EstiloReloj.NOCHE -> EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h, clima)
                     }

@@ -12,20 +12,11 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
-
-/** Matehuala (lat 23.6489, lon −100.6431), zona horaria de la Ciudad de México. */
-private const val URL_CLIMA =
-    "https://api.open-meteo.com/v1/forecast?latitude=23.6489&longitude=-100.6431" +
-        "&current=temperature_2m,weather_code,is_day&timezone=America%2FMexico_City"
 
 /** Cada cuánto se actualiza el clima. */
 const val INTERVALO_CLIMA_MS = 30 * 60 * 1000L
@@ -49,6 +40,8 @@ class RepositorioClima(private val context: Context) {
         val CODIGO = intPreferencesKey("codigo")
         val ES_DE_DIA = booleanPreferencesKey("es_de_dia")
         val OBTENIDO_MS = longPreferencesKey("obtenido_ms")
+        val LATITUD = doublePreferencesKey("latitud")      // de qué lugar es el dato
+        val LONGITUD = doublePreferencesKey("longitud")
     }
 
     /** El último clima guardado (null si nunca se ha descargado). */
@@ -61,52 +54,41 @@ class RepositorioClima(private val context: Context) {
                 codigo = p[Claves.CODIGO] ?: 0,
                 esDeDia = p[Claves.ES_DE_DIA] ?: true,
                 obtenidoMs = p[Claves.OBTENIDO_MS] ?: 0L,
+                latitud = p[Claves.LATITUD],
+                longitud = p[Claves.LONGITUD],
             )
         }
 
-    /** Cuándo se descargó el último dato (0 si nunca). `first()` toma el valor actual del flujo. */
-    suspend fun ultimaDescargaMs(): Long = clima.first()?.obtenidoMs ?: 0L
+    /**
+     * Cuándo se descargó el último dato DE ESTE LUGAR (0 si nunca, o si el guardado es de otro).
+     * `first()` toma el valor actual del flujo. `takeIf { }` da null si la condición no se cumple.
+     */
+    suspend fun ultimaDescargaMs(latitud: Double, longitud: Double): Long =
+        clima.first()?.takeIf { it.esDe(latitud, longitud) }?.obtenidoMs ?: 0L
 
     /**
      * Descarga el clima y lo guarda. Regresa true si funcionó.
      * Cualquier error (sin internet, servidor caído, respuesta rara) se anota en el
      * registro y regresa false: la app nunca se cierra por culpa del clima.
      */
-    suspend fun actualizar(): Boolean = try {
-        val nuevo = leerRespuesta(descargar())
+    suspend fun actualizar(latitud: Double, longitud: Double): Boolean = try {
+        val lat = redondearCoordenada(latitud)
+        val lon = redondearCoordenada(longitud)
+        // copy(): el clima leído, pero anotando de qué lugar es.
+        val nuevo = leerRespuesta(descargarTexto(urlClima(lat, lon))).copy(latitud = lat, longitud = lon)
         context.almacenClima.edit { p ->
             p[Claves.TEMPERATURA] = nuevo.temperatura
             p[Claves.CODIGO] = nuevo.codigo
             p[Claves.ES_DE_DIA] = nuevo.esDeDia
             p[Claves.OBTENIDO_MS] = nuevo.obtenidoMs
+            p[Claves.LATITUD] = lat
+            p[Claves.LONGITUD] = lon
         }
         Log.i(ETIQUETA_LOG, "Clima actualizado: $nuevo")
         true
     } catch (e: Exception) {
         Log.w(ETIQUETA_LOG, "No se pudo actualizar el clima: $e")
         false
-    }
-
-    /**
-     * Hace la petición HTTPS y regresa el texto de la respuesta.
-     *
-     * withContext(Dispatchers.IO): corre este bloque en un hilo para operaciones lentas
-     * (red, archivos). Android prohíbe usar la red en el hilo principal, porque
-     * congelaría la pantalla mientras espera.
-     */
-    private suspend fun descargar(): String = withContext(Dispatchers.IO) {
-        val conexion = URL(URL_CLIMA).openConnection() as HttpURLConnection
-        try {
-            conexion.connectTimeout = 10_000   // máximo 10 s para conectar
-            conexion.readTimeout = 10_000      // y 10 s para recibir
-            if (conexion.responseCode != HttpURLConnection.HTTP_OK) {
-                throw IOException("Respuesta HTTP ${conexion.responseCode}")
-            }
-            // use { } cierra el flujo al terminar, aunque haya error (como un fclose() automático).
-            conexion.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            conexion.disconnect()
-        }
     }
 }
 

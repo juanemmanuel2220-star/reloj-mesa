@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -37,6 +38,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.juanemmanuel2220star.relojmesa.clima.Lugar
+import io.github.juanemmanuel2220star.relojmesa.clima.textoLugar
 import io.github.juanemmanuel2220star.relojmesa.reloj.dosCifras
 import io.github.juanemmanuel2220star.relojmesa.reloj.textoHoras
 import io.github.juanemmanuel2220star.relojmesa.reloj.textoMinutos
@@ -50,6 +53,9 @@ private const val AUTOR = "Emmanuel Luna"
 
 /** Paso de los botones − / + del horario nocturno: media hora. */
 private const val PASO_HORARIO_MIN = 30
+
+/** Lo que la hoja necesita saber de la ubicación automática. */
+data class EstadoUbicacion(val lugarAuto: Lugar?, val tienePermiso: Boolean)
 
 /** Opciones de brillo nocturno (fracción del brillo máximo). */
 private val OPCIONES_BRILLO = listOf(0.05f, 0.1f, 0.2f, 0.3f, 0.5f)
@@ -67,6 +73,9 @@ fun HojaAjustes(
     ajustes: Ajustes,
     hora: LocalDateTime,
     estilosDisponibles: List<EstiloReloj>,
+    ubicacion: EstadoUbicacion,
+    onPermitirUbicacion: () -> Unit,
+    onBuscarCiudad: suspend (String) -> List<Lugar>?,
     onCambio: (Ajustes) -> Unit,
     onCerrar: () -> Unit,
 ) {
@@ -91,7 +100,7 @@ fun HojaAjustes(
             enter = slideInVertically { alto -> alto },
             exit = slideOutVertically { alto -> alto },
         ) {
-            ContenidoHoja(ajustes, hora, estilosDisponibles, onCambio)
+            ContenidoHoja(ajustes, hora, estilosDisponibles, ubicacion, onPermitirUbicacion, onBuscarCiudad, onCambio)
         }
     }
 }
@@ -101,6 +110,9 @@ private fun ContenidoHoja(
     ajustes: Ajustes,
     hora: LocalDateTime,
     estilosDisponibles: List<EstiloReloj>,
+    ubicacion: EstadoUbicacion,
+    onPermitirUbicacion: () -> Unit,
+    onBuscarCiudad: suspend (String) -> List<Lugar>?,
     onCambio: (Ajustes) -> Unit,
 ) {
     val acento = colorPorId(ajustes.colorId).color
@@ -114,6 +126,9 @@ private fun ContenidoHoja(
             .background(FondoHoja)
             // "Traga" los toques en zonas vacías de la hoja para que no la cierren.
             .pointerInput(Unit) { detectTapGestures { } }
+            // imePadding: con el teclado abierto, deja libre su altura abajo; así el campo
+            // de la ciudad queda a la vista (la hoja se desplaza sola hasta él).
+            .imePadding()
             .verticalScroll(rememberScrollState())   // se puede desplazar si no cabe
             .padding(horizontal = 22.dp, vertical = 12.dp),
     ) {
@@ -214,6 +229,35 @@ private fun ContenidoHoja(
             Pastilla("12 h", !ajustes.formato24h, acento) { onCambio(ajustes.copy(formato24h = false)) }
         }
 
+        // ---- Ubicación del clima ----
+        TituloSeccion("Ubicación del clima")
+        FilaInterruptor(
+            texto = "Automática",
+            activo = ajustes.ubicacionAuto,
+            acento = acento,
+            onCambio = { activo -> onCambio(ajustes.copy(ubicacionAuto = activo)) },
+        )
+        if (ajustes.ubicacionAuto) {
+            val lugar = ubicacion.lugarAuto
+            when {
+                !ubicacion.tienePermiso -> {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    FilaPastillas { Pastilla("Permitir ubicación", false, acento, onClick = onPermitirUbicacion) }
+                    Nota("Sin permiso no se puede saber en qué ciudad estás. También puedes apagar «Automática» y buscar tu ciudad.")
+                }
+                lugar == null -> Nota("Buscando tu ubicación… Necesita la ubicación del teléfono encendida y wifi o datos.")
+                else -> Nota("Ahora: ${textoLugar(lugar)}. Se revisa al abrir la app y cada 3 horas, con la red (sin GPS).")
+            }
+        } else {
+            BuscadorCiudad(
+                elegido = ajustes.lugarManual,
+                acento = acento,
+                onBuscar = onBuscarCiudad,
+                onElegir = { lugar -> onCambio(ajustes.copy(lugarManual = lugar)) },
+            )
+        }
+        Nota("Para el clima solo se envía a Open-Meteo la posición aproximada, redondeada a 1 km.")
+
         // ---- Horario nocturno ----
         TituloSeccion("Horario nocturno")
         FilaPasos(
@@ -262,6 +306,11 @@ private fun ContenidoHoja(
             ", con licencia " to null,
             "CC BY 4.0" to "https://creativecommons.org/licenses/by/4.0/",
             ". La temperatura se muestra redondeada y la descripción, traducida al español." to null,
+        )
+        NotaConEnlaces(
+            "Búsqueda de ciudades: Open-Meteo.com, con datos de " to null,
+            "GeoNames" to "https://www.geonames.org/",
+            " (CC BY 4.0)." to null,
         )
         NotaConEnlaces(
             "Fuentes: Outfit, Oswald y Share Tech Mono, con licencia " to null,

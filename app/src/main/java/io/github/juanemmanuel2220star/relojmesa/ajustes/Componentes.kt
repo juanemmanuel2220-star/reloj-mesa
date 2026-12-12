@@ -36,6 +36,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import io.github.juanemmanuel2220star.relojmesa.ui.Outfit
 
 // Colores de la hoja de ajustes.
@@ -232,5 +239,67 @@ fun CirculoColor(nombre: String, color: Color, seleccionado: Boolean, onClick: (
                 color = if (seleccionado) TextoClaro else TextoTenue,
             ),
         )
+    }
+}
+
+/**
+ * Campo de texto de un renglón, con forma de pastilla, para escribir (por ejemplo, una ciudad).
+ * El texto vive en `estado` (TextFieldState): el campo lo modifica directamente, como
+ * un búfer de C que se le pasa por puntero, y quien lo creó lo lee con estado.text.
+ * `pista` es el texto gris que se ve mientras está vacío.
+ * La tecla "buscar" del teclado llama a `onAceptar`.
+ */
+@Composable
+fun CampoTexto(
+    estado: TextFieldState,
+    pista: String,
+    onAceptar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val forma = RoundedCornerShape(50)
+    val estilo = estiloTexto.copy(fontSize = 14.sp)
+    BasicTextField(
+        state = estado,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        textStyle = estilo,
+        cursorBrush = SolidColor(TextoClaro),
+        // Mayúscula al inicio de cada palabra ("San Luis") y una lupa en el teclado.
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Words,
+            imeAction = ImeAction.Search,
+        ),
+        onKeyboardAction = { onAceptar() },
+        modifier = modifier,
+        // decorator: lo que rodea al texto (fondo, borde, pista). `campo()` dibuja el texto.
+        decorator = { campo ->
+            Box(
+                modifier = Modifier
+                    .clip(forma)
+                    .background(FondoControl)
+                    .border(1.dp, BordeControl, forma)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+            ) {
+                if (estado.text.isEmpty()) BasicText(pista, style = estilo.copy(color = TextoTenue))
+                campo()
+            }
+        },
+    )
+}
+
+/** Una opción de una lista: nombre arriba y detalle gris abajo. Se resalta si está elegida. */
+@Composable
+fun FilaOpcion(titulo: String, detalle: String, elegida: Boolean, acento: Color, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (elegida) acento.copy(alpha = 0.16f) else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    ) {
+        BasicText(titulo, style = estiloTexto.copy(fontSize = 14.sp, color = if (elegida) acento else TextoClaro))
+        if (detalle.isNotEmpty()) {
+            BasicText(detalle, style = estiloTexto.copy(fontSize = 12.sp, color = TextoTenue))
+        }
     }
 }

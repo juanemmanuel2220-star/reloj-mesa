@@ -1,7 +1,7 @@
 # Reloj de mesa
 
 Reloj de mesa para Android, hecho para darle una segunda vida a un **Samsung Galaxy S7 Edge** (Android 8).
-Pantalla completa, cuatro estilos, el clima de Matehuala y un modo noche en rojo tenue.
+Pantalla completa, cuatro estilos, el clima de tu ciudad y un modo noche en rojo tenue.
 Gratis, sin anuncios y de código abierto.
 
 **[English version](README.en.md)**
@@ -19,6 +19,7 @@ Gratis, sin anuncios y de código abierto.
   - **Modo noche:** rojo tenue para no deslumbrar en la oscuridad.
 - **10 colores** para el reloj.
 - **Clima actual** de [Open-Meteo](https://open-meteo.com/), actualizado cada 30 minutos. Sin internet muestra el último dato guardado.
+- **Ciudad automática** con el permiso de ubicación aproximada (wifi o red celular, sin GPS). Si prefieres no darlo, la **buscas por nombre** en los ajustes. A Open-Meteo solo se le envía la posición redondeada a 1 km.
 - **Horario nocturno:** baja el brillo (de 5 % a 50 %) y, si quieres, cambia solo al modo noche.
 - **Cambio automático de estilo** cada 1 a 120 minutos.
 - **Orientación** automática o fija en vertical u horizontal.
@@ -55,6 +56,7 @@ Para comprobar que el APK es original, su certificado de firma debe tener esta h
 | Interfaz | Jetpack Compose (BOM 2026.12.00), sin Material: la hoja y los controles están hechos a mano |
 | Ajustes | DataStore Preferences 1.3.0 |
 | Clima | `HttpURLConnection` + `org.json`, que vienen en Android: sin bibliotecas de red |
+| Ubicación | `LocationManager` y `Geocoder` de Android: sin Google Play Services |
 | Compilación | Android Gradle Plugin 9.5.3, Gradle 9.9.3, JDK 17 |
 | Android | minSdk 26 (Android 8.0), targetSdk 37 |
 
@@ -98,26 +100,26 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 `./gradlew assembleRelease` genera la versión optimizada con R8. Para instalarla tienes que firmarla con tu propia llave.
 
-La ciudad está fija en Matehuala, S. L. P. Para usar otra, cambia la latitud y la longitud de `URL_CLIMA` en `clima/RepositorioClima.kt` y el nombre en los estilos.
-
 ## Pruebas
 
 ```bash
 ./gradlew testDebugUnitTest
 ```
 
-Son 23 pruebas que corren en la computadora, sin teléfono:
+Son 30 pruebas que corren en la computadora, sin teléfono:
 - la tabla de siete segmentos;
 - los códigos del clima y el redondeo de la temperatura;
 - los formatos de hora (24 h y 12 h) y de fecha en español de México;
 - el horario nocturno que cruza la medianoche;
 - que el movimiento contra quemado nunca pase de ±8 dp;
-- el cambio automático de estilo.
+- el cambio automático de estilo;
+- la ubicación: el redondeo a 1 km, las coordenadas con punto aunque el teléfono use coma decimal, y que no se muestre el clima de otra ciudad.
 
 ## Créditos y licencias
 
 - **Código:** licencia [MIT](LICENSE) © 2026 Emmanuel Luna.
 - **Datos del clima:** [Open-Meteo.com](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La app muestra la temperatura redondeada y la descripción traducida al español.
+- **Búsqueda de ciudades:** [Open-Meteo.com](https://open-meteo.com/), con datos de [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 - **Fuentes:**
   - [Outfit](https://github.com/Outfitio/Outfit-Fonts) y [Oswald](https://github.com/googlefonts/OswaldFont), recortadas a los grosores que se usan;
   - [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono), sin cambios.

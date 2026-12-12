@@ -1,5 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -99,7 +101,7 @@ fun EstiloSieteSegmentos(
     escala: Escala,
     colorId: String,
     formato24h: Boolean,
-    ciudad: String = "MATEHUALA",
+    ciudad: String = "",
     clima: InfoClima = SIN_CLIMA,
 ) {
     // remember(colorId): solo recalcula los colores si cambia el color elegido.
@@ -120,7 +122,14 @@ fun EstiloSieteSegmentos(
             color = colores.etiqueta,
         )
         BasicText(fechaAbreviada(hora.toLocalDate()), Modifier.align(Alignment.TopStart), estiloEtiqueta)
-        BasicText(ciudad, Modifier.align(Alignment.TopEnd), estiloEtiqueta)
+        // La ciudad usa como máximo el 60 % del ancho, para no encimarse con la fecha.
+        BasicText(
+            text = ciudad,
+            modifier = Modifier.align(Alignment.TopEnd).fillMaxWidth(0.6f),
+            style = estiloEtiqueta.copy(textAlign = TextAlign.End),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         // Abajo: temperatura a la izquierda, descripción a la derecha y, si hay datos,
         // el crédito de Open-Meteo en su propia línea debajo (lo pide su licencia).
         // En una línea aparte para que no se encime con descripciones largas

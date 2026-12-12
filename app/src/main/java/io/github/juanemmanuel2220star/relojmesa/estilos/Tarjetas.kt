@@ -1,5 +1,6 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import androidx.compose.ui.text.style.TextOverflow
 import io.github.juanemmanuel2220star.relojmesa.clima.FechaYClima
 import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
 import io.github.juanemmanuel2220star.relojmesa.clima.SIN_CLIMA
@@ -96,7 +97,7 @@ fun EstiloTarjetas(
     colorReloj: Color,
     tono: TonoTarjetas,
     formato24h: Boolean,
-    ciudad: String = "MATEHUALA",
+    ciudad: String = "",
     clima: InfoClima = SIN_CLIMA,
 ) {
     val colores = coloresTarjeta(tono, colorReloj)
@@ -117,9 +118,11 @@ fun EstiloTarjetas(
         // Arriba: la ciudad, igual que en el Minimalista.
         BasicText(
             text = ciudad,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = escala.dp(if (horizontal) 36 else 64)),
+                .padding(top = escala.dp(if (horizontal) 36 else 64), start = escala.dp(40), end = escala.dp(40)),
             style = TextStyle(
                 fontFamily = Outfit,
                 fontWeight = FontWeight.Normal,

@@ -2,7 +2,28 @@ package io.github.juanemmanuel2220star.relojmesa
 
 import io.github.juanemmanuel2220star.relojmesa.reloj.siguienteEstilo
 import io.github.juanemmanuel2220star.relojmesa.reloj.tocaCambiarEstilo
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import io.github.juanemmanuel2220star.relojmesa.ajustes.EstadoUbicacion
+import io.github.juanemmanuel2220star.relojmesa.clima.INTERVALO_UBICACION_MS
+import io.github.juanemmanuel2220star.relojmesa.clima.Lugar
+import io.github.juanemmanuel2220star.relojmesa.clima.PERMISO_UBICACION
+import io.github.juanemmanuel2220star.relojmesa.clima.REINTENTO_UBICACION_MS
+import io.github.juanemmanuel2220star.relojmesa.clima.RepositorioUbicacion
+import io.github.juanemmanuel2220star.relojmesa.clima.UBICACION_AL_ABRIR_MS
+import io.github.juanemmanuel2220star.relojmesa.clima.esDe
+import io.github.juanemmanuel2220star.relojmesa.clima.redondearCoordenada
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -41,8 +62,11 @@ import kotlinx.coroutines.launch
 fun AppReloj(
     repositorio: RepositorioAjustes,
     repositorioClima: RepositorioClima,
+    repositorioUbicacion: RepositorioUbicacion,
+    reanudaciones: Int,
     onBrillo: (Float) -> Unit,
     onOrientacion: (Orientacion) -> Unit,
+    onOcultarBarras: () -> Unit,
 ) {
     // collectAsState convierte el flujo de DataStore en un estado que Compose observa.
     // Empieza en null mientras se lee el archivo (unos milisegundos).
@@ -53,19 +77,39 @@ fun AppReloj(
     // El último clima guardado. Se muestra aunque no haya internet; null si nunca se descargó.
     val climaGuardado: Clima? by repositorioClima.clima.collectAsState(initial = null)
 
-    // Actualizar el clima cada 30 minutos mientras la app esté abierta.
-    // LaunchedEffect(Unit): se lanza una sola vez y vive mientras viva la pantalla.
-    LaunchedEffect(Unit) {
-        while (true) {
-            // ¿Cuánto falta para que el dato guardado cumpla 30 minutos?
-            // Si la app se acaba de abrir con un dato reciente, no se descarga de nuevo.
-            val espera = repositorioClima.ultimaDescargaMs() + INTERVALO_CLIMA_MS - System.currentTimeMillis()
-            if (espera > 0) delay(espera)
-            val funciono = repositorioClima.actualizar()
-            // Sin internet: reintentar en 5 minutos (en vez de esperar 30).
-            if (!funciono) delay(REINTENTO_CLIMA_MS)
-        }
+    // El último lugar detectado con la ubicación del teléfono (null si nunca).
+    val lugarAuto: Lugar? by repositorioUbicacion.lugarAuto.collectAsState(initial = null)
+
+    // ---- Permiso de ubicación ----
+    // Se puede dar o quitar desde Android en cualquier momento, así que se vuelve
+    // a revisar cada vez que la app regresa al frente (`reanudaciones` cambia).
+    var tienePermiso by remember { mutableStateOf(repositorioUbicacion.tienePermiso()) }
+    LaunchedEffect(reanudaciones) { tienePermiso = repositorioUbicacion.tienePermiso() }
+
+    val actividad = LocalActivity.current
+    val contexto = LocalContext.current
+    var pedidoDesdeBoton by remember { mutableStateOf(false) }
+    // rememberLauncherForActivityResult: muestra la ventana de permiso de Android
+    // y, cuando el usuario contesta, llama a esta función con la respuesta.
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        tienePermiso = concedido
+        // Si el usuario eligió "no volver a preguntar", Android ya no muestra la ventana
+        // y contesta "no" al instante. Si lo pidió con el botón, lo llevamos a los
+        // permisos de la app en Android, que es el único lugar donde puede activarlo.
+        val negadoParaSiempre = !concedido &&
+            actividad?.shouldShowRequestPermissionRationale(PERMISO_UBICACION) == false
+        if (negadoParaSiempre && pedidoDesdeBoton) abrirPermisosDeLaApp(contexto)
+        pedidoDesdeBoton = false
     }
+
+    // Al abrir el teclado (buscador de ciudades), Android muestra la barra de estado.
+    // El teclado no le quita el foco a la app, así que onWindowFocusChanged no se entera:
+    // cuando el teclado se cierra (su altura vuelve a 0), escondemos las barras otra vez.
+    // derivedStateOf: solo avisa cuando cambia el sí/no, no en cada cuadro de la animación.
+    val teclado = WindowInsets.ime
+    val densidad = LocalDensity.current
+    val tecladoAbierto by remember(teclado, densidad) { derivedStateOf { teclado.getBottom(densidad) > 0 } }
+    LaunchedEffect(tecladoAbierto) { if (!tecladoAbierto) onOcultarBarras() }
 
     // ¿Está abierta la hoja? rememberSaveable lo recuerda aunque gires el teléfono
     // (al girar, Android vuelve a crear la pantalla desde cero).
@@ -101,6 +145,58 @@ fun AppReloj(
         minutoAnterior = minutoDelDia
     }
 
+    // ---- Ubicación y clima ----
+    // La primera vez que se abre la app, se pregunta por el permiso (una sola vez).
+    LaunchedEffect(ajustes.ubicacionAuto) {
+        if (ajustes.ubicacionAuto && !repositorioUbicacion.tienePermiso() &&
+            !repositorioUbicacion.permisoPreguntado()
+        ) {
+            repositorioUbicacion.marcarPermisoPreguntado()
+            pedirPermiso.launch(PERMISO_UBICACION)
+        }
+    }
+
+    // Revisar dónde está el teléfono. El efecto se reinicia si cambia el interruptor
+    // o el permiso; si alguno está apagado, termina sin hacer nada.
+    LaunchedEffect(ajustes.ubicacionAuto, tienePermiso) {
+        if (!ajustes.ubicacionAuto || !tienePermiso) return@LaunchedEffect
+        var reintento = false
+        while (true) {
+            // Al abrir: si la última vez fue hace más de 15 min, se revisa ya.
+            // Después, cada 3 horas. Tras un fallo, se reintenta (ya esperó 10 min).
+            val edad = System.currentTimeMillis() - repositorioUbicacion.ultimaDeteccionMs()
+            if (!reintento && edad < UBICACION_AL_ABRIR_MS) delay(INTERVALO_UBICACION_MS - edad)
+            val funciono = repositorioUbicacion.detectar()
+            reintento = !funciono
+            if (!funciono) delay(REINTENTO_UBICACION_MS)
+        }
+    }
+
+    // El lugar del clima: el detectado o el elegido a mano. null = todavía ninguno.
+    // Si quitaste el permiso, tampoco se usa la última ubicación guardada.
+    val lugar: Lugar? = if (ajustes.ubicacionAuto) lugarAuto.takeIf { tienePermiso } else ajustes.lugarManual
+    val latitud = lugar?.let { redondearCoordenada(it.latitud) }
+    val longitud = lugar?.let { redondearCoordenada(it.longitud) }
+
+    // Actualizar el clima cada 30 minutos. Si cambia el lugar, el efecto se reinicia
+    // y, como el dato guardado es de otro lugar, descarga el nuevo de inmediato.
+    LaunchedEffect(latitud, longitud) {
+        if (latitud == null || longitud == null) return@LaunchedEffect
+        while (true) {
+            // ¿Cuánto falta para que el dato de este lugar cumpla 30 minutos?
+            val espera = repositorioClima.ultimaDescargaMs(latitud, longitud) +
+                INTERVALO_CLIMA_MS - System.currentTimeMillis()
+            if (espera > 0) delay(espera)
+            // Sin internet: reintentar en 5 minutos (en vez de esperar 30).
+            if (!repositorioClima.actualizar(latitud, longitud)) delay(REINTENTO_CLIMA_MS)
+        }
+    }
+
+    // Solo se muestra el clima si es del lugar actual (no el de la ciudad anterior).
+    val climaDelLugar = climaGuardado?.takeIf {
+        latitud != null && longitud != null && it.esDe(latitud, longitud)
+    }
+
     // Orientación: se aplica al abrir y cada vez que cambia el ajuste.
     LaunchedEffect(ajustes.orientacion) { onOrientacion(ajustes.orientacion) }
 
@@ -116,15 +212,32 @@ fun AppReloj(
                 }
             },
             forzarModoNoche = forzarModoNoche,
-            clima = infoClima(climaGuardado),
+            clima = infoClima(climaDelLugar),
+            ciudad = lugar?.nombre?.uppercase() ?: "",
         )
         HojaAjustes(
             visible = hojaAbierta,
             ajustes = ajustes,
             hora = hora,
             estilosDisponibles = ESTILOS_DISPONIBLES,
+            ubicacion = EstadoUbicacion(lugarAuto, tienePermiso),
+            onPermitirUbicacion = {
+                pedidoDesdeBoton = true
+                pedirPermiso.launch(PERMISO_UBICACION)
+            },
+            // Referencia a una función `suspend` del repositorio: la hoja la llama al buscar.
+            onBuscarCiudad = repositorioUbicacion::buscar,
             onCambio = { nuevos -> ambito.launch { repositorio.guardar(nuevos) } },
             onCerrar = { hojaAbierta = false },
         )
     }
+}
+
+/** Abre la pantalla de Android con los permisos de esta app. */
+private fun abrirPermisosDeLaApp(contexto: Context) {
+    val intento = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", contexto.packageName, null),
+    )
+    contexto.startActivity(intento)
 }

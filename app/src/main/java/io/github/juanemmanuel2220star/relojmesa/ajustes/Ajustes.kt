@@ -1,5 +1,6 @@
 package io.github.juanemmanuel2220star.relojmesa.ajustes
 
+import io.github.juanemmanuel2220star.relojmesa.clima.Lugar
 import io.github.juanemmanuel2220star.relojmesa.ui.COLOR_POR_DEFECTO
 
 // `enum class` = como un enum de C: una lista cerrada de opciones con nombre.
@@ -49,4 +50,8 @@ data class Ajustes(
     val modoNocheAuto: Boolean = false,
     /** Cambiar de estilo automáticamente cada tantos minutos. 0 = apagado. */
     val rotacionMin: Int = 0,
+    /** Saber la ciudad con la ubicación del teléfono. Si está apagado, se usa `lugarManual`. */
+    val ubicacionAuto: Boolean = true,
+    /** La ciudad elegida en el buscador (null = ninguna todavía). */
+    val lugarManual: Lugar? = null,
 )

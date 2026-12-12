@@ -9,12 +9,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.github.juanemmanuel2220star.relojmesa.ajustes.Orientacion
 import io.github.juanemmanuel2220star.relojmesa.ajustes.RepositorioAjustes
 import io.github.juanemmanuel2220star.relojmesa.clima.RepositorioClima
+import io.github.juanemmanuel2220star.relojmesa.clima.RepositorioUbicacion
 
 /**
  * La única pantalla de la app.
@@ -29,6 +33,11 @@ class MainActivity : ComponentActivity() {
     // applicationContext vive mientras viva la app (no solo esta pantalla).
     private val repositorio by lazy { RepositorioAjustes(applicationContext) }
     private val repositorioClima by lazy { RepositorioClima(applicationContext) }
+    private val repositorioUbicacion by lazy { RepositorioUbicacion(applicationContext) }
+
+    // Cuántas veces la app ha vuelto al frente. Es un "estado" de Compose: cuando cambia,
+    // AppReloj se entera y revisa otra vez el permiso de ubicación (quizá lo diste en Android).
+    private var reanudaciones by mutableIntStateOf(0)
 
     // El sistema llama a onCreate una vez, cuando crea la ventana.
     // Es como el main() de esta pantalla.
@@ -52,10 +61,19 @@ class MainActivity : ComponentActivity() {
             AppReloj(
                 repositorio = repositorio,
                 repositorioClima = repositorioClima,
+                repositorioUbicacion = repositorioUbicacion,
+                reanudaciones = reanudaciones,
                 onBrillo = ::aplicarBrillo,
                 onOrientacion = ::aplicarOrientacion,
+                onOcultarBarras = ::ocultarBarrasDelSistema,
             )
         }
+    }
+
+    // Se llama cada vez que la app vuelve al frente (también al abrirla).
+    override fun onResume() {
+        super.onResume()
+        reanudaciones++
     }
 
     // Se llama cuando la ventana gana o pierde el foco (por ejemplo, al cerrar

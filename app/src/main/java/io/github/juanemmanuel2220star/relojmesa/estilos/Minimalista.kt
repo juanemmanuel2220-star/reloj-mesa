@@ -1,5 +1,6 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import androidx.compose.ui.text.style.TextOverflow
 import io.github.juanemmanuel2220star.relojmesa.clima.FechaYClima
 import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
 import io.github.juanemmanuel2220star.relojmesa.clima.SIN_CLIMA
@@ -47,16 +48,18 @@ fun EstiloMinimalista(
     escala: Escala,
     colorReloj: Color,
     formato24h: Boolean,
-    ciudad: String = "MATEHUALA",
+    ciudad: String = "",
     clima: InfoClima = SIN_CLIMA,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Arriba: nombre de la ciudad, con las letras separadas.
         BasicText(
             text = ciudad,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,   // un nombre muy largo termina en "…"
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = escala.dp(if (horizontal) 36 else 90)),
+                .padding(top = escala.dp(if (horizontal) 36 else 90), start = escala.dp(40), end = escala.dp(40)),
             style = TextStyle(
                 fontFamily = Outfit,
                 fontWeight = FontWeight.Normal,

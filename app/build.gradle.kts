@@ -33,8 +33,8 @@ android {
         applicationId = "io.github.juanemmanuel2220star.relojmesa"
         minSdk = 26        // Android 8.0: lo mínimo, el de tu S7 Edge
         targetSdk = 37     // la versión para la que la probamos y optimizamos
-        versionCode = 10   // número interno; sube con cada versión publicada
-        versionName = "1.0.0"
+        versionCode = 11   // número interno; sube con cada versión publicada
+        versionName = "1.1.0"
     }
 
     signingConfigs {

@@ -9,6 +9,11 @@
          Android lo concede al instalar, sin preguntarle al usuario. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Ubicación APROXIMADA (wifi y red celular, sin GPS), para el clima de tu ciudad.
+         Es un permiso "peligroso": Android le pregunta al usuario, y se puede negar.
+         Si se niega, la ciudad se busca a mano en los ajustes. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
@@ -23,10 +28,13 @@
           configChanges: al girar el teléfono (o cambiar el tamaño de pantalla), Android
           NO destruye y vuelve a crear la pantalla; Compose se reacomoda solo al nuevo tamaño.
           Así no hay un instante en negro ni se reinicia el ciclo del clima.
+          windowSoftInputMode="adjustResize": al abrir el teclado (buscador de ciudades),
+          la app se entera de su altura y sube la hoja de ajustes para que no lo tape.
         -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

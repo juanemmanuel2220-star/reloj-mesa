@@ -8,7 +8,21 @@ data class Clima(
     val codigo: Int,           // código WMO
     val esDeDia: Boolean,
     val obtenidoMs: Long,      // cuándo se descargó (milisegundos desde 1970)
+    // De qué lugar es. null en datos guardados por la versión 1.0, que no lo anotaba.
+    val latitud: Double? = null,
+    val longitud: Double? = null,
 )
+
+/**
+ * ¿Este clima es del lugar pedido? Si cambiaste de ciudad, el clima guardado
+ * de la anterior ya no sirve: no se muestra y se descarga el nuevo.
+ */
+fun Clima.esDe(latitud: Double, longitud: Double): Boolean {
+    // `?: return false`: si no sabemos de dónde es (dato viejo), no sirve.
+    val lat = this.latitud ?: return false
+    val lon = this.longitud ?: return false
+    return mismoLugar(lat, lon, latitud, longitud)
+}
 
 /** El clima ya listo para mostrar en pantalla. */
 data class InfoClima(

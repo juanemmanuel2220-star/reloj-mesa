@@ -1,7 +1,7 @@
 # Desk Clock
 
 An Android desk clock, built to give a **Samsung Galaxy S7 Edge** (Android 8) a second life.
-Full screen, four styles, the weather in Matehuala (Mexico) and a dim red night mode.
+Full screen, four styles, the weather where you are and a dim red night mode.
 Free, ad-free and open source. The app's interface is in Spanish.
 
 **[Versión en español](README.md)**
@@ -19,6 +19,7 @@ Free, ad-free and open source. The app's interface is in Spanish.
   - **Night mode:** dim red, so it doesn't dazzle you in the dark.
 - **10 colors** for the clock.
 - **Current weather** from [Open-Meteo](https://open-meteo.com/), refreshed every 30 minutes. Offline, it shows the last saved reading.
+- **Automatic city** with the approximate location permission (Wi-Fi or cell network, no GPS). If you'd rather not grant it, **search for your city by name** in the settings. Open-Meteo only gets the position rounded to 1 km.
 - **Night schedule:** lowers the brightness (5 % to 50 %) and can switch to night mode by itself.
 - **Automatic style change** every 1 to 120 minutes.
 - **Orientation:** automatic, or locked to portrait or landscape.
@@ -55,6 +56,7 @@ To check that the APK is genuine, its signing certificate must have this SHA-256
 | UI | Jetpack Compose (BOM 2026.12.00), no Material: the settings sheet and its controls are hand-made |
 | Settings | DataStore Preferences 1.3.0 |
 | Weather | `HttpURLConnection` + `org.json`, both part of Android: no networking libraries |
+| Location | Android's `LocationManager` and `Geocoder`: no Google Play Services |
 | Build | Android Gradle Plugin 9.5.3, Gradle 9.9.3, JDK 17 |
 | Android | minSdk 26 (Android 8.0), targetSdk 37 |
 
@@ -98,26 +100,26 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 `./gradlew assembleRelease` builds the R8-optimized version. To install it, you have to sign it with your own key.
 
-The city is fixed to Matehuala, S. L. P. To use another one, change the latitude and longitude in `URL_CLIMA` in `clima/RepositorioClima.kt`, and the name shown by the styles.
-
 ## Tests
 
 ```bash
 ./gradlew testDebugUnitTest
 ```
 
-There are 23 tests, and they run on the computer, without a phone. They cover:
+There are 30 tests, and they run on the computer, without a phone. They cover:
 - the seven-segment table;
 - the weather codes and temperature rounding;
 - the time formats (24 h and 12 h) and the dates in Mexican Spanish;
 - the night schedule across midnight;
 - that the burn-in shift never goes past ±8 dp;
-- the automatic style change.
+- the automatic style change;
+- location: rounding to 1 km, coordinates written with a dot even when the phone uses a decimal comma, and never showing another city's weather.
 
 ## Credits and licenses
 
 - **Code:** [MIT](LICENSE) license © 2026 Emmanuel Luna.
 - **Weather data:** [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app rounds the temperature and translates the description into Spanish.
+- **City search:** [Open-Meteo.com](https://open-meteo.com/), with data from [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 - **Fonts:**
   - [Outfit](https://github.com/Outfitio/Outfit-Fonts) and [Oswald](https://github.com/googlefonts/OswaldFont), trimmed to the weights the app uses;
   - [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono), unmodified.

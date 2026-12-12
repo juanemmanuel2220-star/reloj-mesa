@@ -4,12 +4,14 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.juanemmanuel2220star.relojmesa.clima.Lugar
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -46,6 +48,12 @@ class RepositorioAjustes(private val context: Context) {
         val BRILLO_NOCHE = floatPreferencesKey("brillo_noche")
         val MODO_NOCHE_AUTO = booleanPreferencesKey("modo_noche_auto")
         val ROTACION_MIN = intPreferencesKey("rotacion_min")
+        val UBICACION_AUTO = booleanPreferencesKey("ubicacion_auto")
+        // La ciudad manual se guarda en cuatro claves (DataStore no guarda "structs").
+        val LUGAR_NOMBRE = stringPreferencesKey("lugar_nombre")
+        val LUGAR_DETALLE = stringPreferencesKey("lugar_detalle")
+        val LUGAR_LAT = doublePreferencesKey("lugar_lat")
+        val LUGAR_LON = doublePreferencesKey("lugar_lon")
     }
 
     /**
@@ -72,6 +80,8 @@ class RepositorioAjustes(private val context: Context) {
                 brilloNoche = p[Claves.BRILLO_NOCHE] ?: defecto.brilloNoche,
                 modoNocheAuto = p[Claves.MODO_NOCHE_AUTO] ?: defecto.modoNocheAuto,
                 rotacionMin = p[Claves.ROTACION_MIN] ?: defecto.rotacionMin,
+                ubicacionAuto = p[Claves.UBICACION_AUTO] ?: defecto.ubicacionAuto,
+                lugarManual = leerLugar(p),
             )
         }
 
@@ -92,7 +102,29 @@ class RepositorioAjustes(private val context: Context) {
             p[Claves.BRILLO_NOCHE] = a.brilloNoche
             p[Claves.MODO_NOCHE_AUTO] = a.modoNocheAuto
             p[Claves.ROTACION_MIN] = a.rotacionMin
+            p[Claves.UBICACION_AUTO] = a.ubicacionAuto
+            val lugar = a.lugarManual
+            if (lugar != null) {
+                p[Claves.LUGAR_NOMBRE] = lugar.nombre
+                p[Claves.LUGAR_DETALLE] = lugar.detalle
+                p[Claves.LUGAR_LAT] = lugar.latitud
+                p[Claves.LUGAR_LON] = lugar.longitud
+            } else {
+                // Sin ciudad: se borran las cuatro claves.
+                p.remove(Claves.LUGAR_NOMBRE)
+                p.remove(Claves.LUGAR_DETALLE)
+                p.remove(Claves.LUGAR_LAT)
+                p.remove(Claves.LUGAR_LON)
+            }
         }
+    }
+
+    /** Arma la ciudad manual con sus cuatro claves; null si falta el nombre o una coordenada. */
+    private fun leerLugar(p: Preferences): Lugar? {
+        val nombre = p[Claves.LUGAR_NOMBRE] ?: return null
+        val lat = p[Claves.LUGAR_LAT] ?: return null
+        val lon = p[Claves.LUGAR_LON] ?: return null
+        return Lugar(nombre, lat, lon, p[Claves.LUGAR_DETALLE] ?: "")
     }
 }
 
