@@ -77,7 +77,7 @@ app/src/main/java/.../relojmesa/
 Some design decisions:
 
 - **The time ticks in step with each second.** Each loop works out how long until the next second, instead of always waiting 1000 ms. The clock never drifts, and it corrects itself if the time or the time zone changes.
-- **Scaled layout.** Each style is designed on a 540×960 (portrait) or 960×540 (landscape) frame and scaled to fit the screen. It ignores the system font size, so the digits always fit.
+- **Scaled layout.** Each style is designed on a 540×960 (portrait) or 960×540 (landscape) frame and scaled to fit the screen without stretching. On screens with other proportions (taller phones, tablets, foldables) the whole design is centered and the extra space becomes a black margin; nothing sits under a punch-hole camera either. It ignores the system font size, so the digits always fit.
 - **Made for Android 8.** That version has no blur, so the glow of the segments is faked with semi-transparent layers.
 - **Each seven-segment digit is cached as an image** (`CompositingStrategy.Offscreen`). The blinking colon and the burn-in shift don't have to repaint the glow.
 - **The logic doesn't depend on Android.** The segment table, the weather codes, the formats, the night schedule, the burn-in walk and the style rotation are plain Kotlin functions, covered by unit tests.

@@ -77,7 +77,7 @@ app/src/main/java/.../relojmesa/
 Algunas decisiones:
 
 - **La hora avanza sincronizada con cada segundo.** Cada vuelta calcula cuánto falta para el siguiente segundo, en lugar de esperar 1000 ms fijos. Así no se atrasa, y si cambian la hora o la zona horaria se corrige sola.
-- **Diseño a escala.** Cada estilo se diseña en un marco de 540×960 (vertical) o 960×540 (horizontal) y se escala a la pantalla. Además ignora el tamaño de letra del sistema, para que los números siempre quepan.
+- **Diseño a escala.** Cada estilo se diseña en un marco de 540×960 (vertical) o 960×540 (horizontal) y se escala a la pantalla sin deformarse. En pantallas con otra proporción (teléfonos más alargados, tablets, plegables) el diseño completo se centra y lo que sobra queda como margen negro; tampoco queda nada debajo de la cámara perforada. Además ignora el tamaño de letra del sistema, para que los números siempre quepan.
 - **Hecha para Android 8.** El desenfoque no existe en esa versión, así que el resplandor de los segmentos se imita con capas semitransparentes.
 - **Cada dígito de siete segmentos se guarda como imagen** (`CompositingStrategy.Offscreen`). El parpadeo y el movimiento contra quemado no tienen que volver a pintar el resplandor.
 - **La lógica no depende de Android.** La tabla de segmentos, los códigos del clima, los formatos, el horario nocturno, el recorrido contra quemado y la rotación de estilos son funciones de Kotlin puro, probadas con pruebas unitarias.
