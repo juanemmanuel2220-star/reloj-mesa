@@ -1,13 +1,9 @@
 package io.github.juanemmanuel2220star.relojmesa
 
-import io.github.juanemmanuel2220star.relojmesa.ui.rememberEstadoBateria
-import io.github.juanemmanuel2220star.relojmesa.reloj.siguienteEstilo
-import io.github.juanemmanuel2220star.relojmesa.reloj.tocaCambiarEstilo
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,14 +13,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import io.github.juanemmanuel2220star.relojmesa.ajustes.EstadoUbicacion
-import io.github.juanemmanuel2220star.relojmesa.clima.INTERVALO_UBICACION_MS
 import io.github.juanemmanuel2220star.relojmesa.clima.Lugar
 import io.github.juanemmanuel2220star.relojmesa.clima.PERMISO_UBICACION
-import io.github.juanemmanuel2220star.relojmesa.clima.REINTENTO_UBICACION_MS
 import io.github.juanemmanuel2220star.relojmesa.clima.RepositorioUbicacion
-import io.github.juanemmanuel2220star.relojmesa.clima.UBICACION_AL_ABRIR_MS
-import io.github.juanemmanuel2220star.relojmesa.clima.esDe
-import io.github.juanemmanuel2220star.relojmesa.clima.redondearCoordenada
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -41,14 +32,8 @@ import io.github.juanemmanuel2220star.relojmesa.ajustes.Ajustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.HojaAjustes
 import io.github.juanemmanuel2220star.relojmesa.ajustes.Orientacion
 import io.github.juanemmanuel2220star.relojmesa.ajustes.RepositorioAjustes
-import io.github.juanemmanuel2220star.relojmesa.clima.Clima
-import io.github.juanemmanuel2220star.relojmesa.clima.INTERVALO_CLIMA_MS
-import io.github.juanemmanuel2220star.relojmesa.clima.REINTENTO_CLIMA_MS
 import io.github.juanemmanuel2220star.relojmesa.clima.RepositorioClima
-import io.github.juanemmanuel2220star.relojmesa.clima.infoClima
-import io.github.juanemmanuel2220star.relojmesa.reloj.esHorarioNocturno
 import io.github.juanemmanuel2220star.relojmesa.reloj.rememberHoraActual
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -58,6 +43,10 @@ import kotlinx.coroutines.launch
  *   DataStore → ajustes → pantalla  →  (el usuario toca algo)  →  guardar en DataStore → ...
  * La pantalla nunca cambia los ajustes "a mano": los guarda, y el nuevo valor
  * regresa solo desde DataStore. Así siempre se ve lo que está guardado.
+ *
+ * El reloj en sí (clima, ubicación, brillo, cambio de estilo) está en RelojEnVivo,
+ * que también usa el protector de pantalla. Aquí queda solo lo que necesita una
+ * pantalla "de verdad": la ventana del permiso, el teclado, la hoja y la orientación.
  */
 @Composable
 fun AppReloj(
@@ -75,13 +64,7 @@ fun AppReloj(
 
     val hora by rememberHoraActual()
 
-    // La batería del teléfono; se actualiza sola cada vez que Android avisa un cambio.
-    val bateria by rememberEstadoBateria()
-
-    // El último clima guardado. Se muestra aunque no haya internet; null si nunca se descargó.
-    val climaGuardado: Clima? by repositorioClima.clima.collectAsState(initial = null)
-
-    // El último lugar detectado con la ubicación del teléfono (null si nunca).
+    // El último lugar detectado con la ubicación del teléfono (null si nunca); lo muestra la hoja.
     val lugarAuto: Lugar? by repositorioUbicacion.lugarAuto.collectAsState(initial = null)
 
     // ---- Permiso de ubicación ----
@@ -127,30 +110,7 @@ fun AppReloj(
     // `?: return` = "si es nulo, sal de la función aquí".
     val ajustes = ajustesGuardados ?: return
 
-    // ¿Estamos en el horario nocturno? Se recalcula cada segundo, junto con la hora.
-    val enNoche = esHorarioNocturno(hora.toLocalTime(), ajustes.nocheInicioMin, ajustes.nocheFinMin)
-
-    // Brillo deseado: el nocturno durante el horario nocturno; si no, el normal del teléfono.
-    val brillo = if (enNoche) ajustes.brilloNoche else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-    // LaunchedEffect(brillo): se ejecuta al inicio y cada vez que `brillo` cambia
-    // (al entrar o salir del horario, o al elegir otro brillo). No cada segundo.
-    LaunchedEffect(brillo) { onBrillo(brillo) }
-
-    // Cambio automático de estilo: se revisa una vez por minuto (cuando el minuto cambia).
-    val forzarModoNoche = ajustes.modoNocheAuto && enNoche
-    val minutoDelDia = hora.hour * 60 + hora.minute
-    // El minuto revisado la vez pasada; null recién abierta la app.
-    var minutoAnterior by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(minutoDelDia) {
-        if (tocaCambiarEstilo(minutoAnterior, minutoDelDia, ajustes.rotacionMin, pausado = forzarModoNoche)) {
-            // Guardar el nuevo estilo basta: el pager ya se desliza solo cuando el estilo guardado cambia.
-            repositorio.guardar(ajustes.copy(estilo = siguienteEstilo(ajustes.estilo)))
-        }
-        minutoAnterior = minutoDelDia
-    }
-
-    // ---- Ubicación y clima ----
-    // La primera vez que se abre la app, se pregunta por el permiso (una sola vez).
+    // La primera vez que se abre la app, se pregunta por el permiso de ubicación (una sola vez).
     LaunchedEffect(ajustes.ubicacionAuto) {
         if (ajustes.ubicacionAuto && !repositorioUbicacion.tienePermiso() &&
             !repositorioUbicacion.permisoPreguntado()
@@ -160,65 +120,19 @@ fun AppReloj(
         }
     }
 
-    // Revisar dónde está el teléfono. El efecto se reinicia si cambia el interruptor
-    // o el permiso; si alguno está apagado, termina sin hacer nada.
-    LaunchedEffect(ajustes.ubicacionAuto, tienePermiso) {
-        if (!ajustes.ubicacionAuto || !tienePermiso) return@LaunchedEffect
-        var reintento = false
-        while (true) {
-            // Al abrir: si la última vez fue hace más de 15 min, se revisa ya.
-            // Después, cada 3 horas. Tras un fallo, se reintenta (ya esperó 10 min).
-            val edad = System.currentTimeMillis() - repositorioUbicacion.ultimaDeteccionMs()
-            if (!reintento && edad < UBICACION_AL_ABRIR_MS) delay(INTERVALO_UBICACION_MS - edad)
-            val funciono = repositorioUbicacion.detectar()
-            reintento = !funciono
-            if (!funciono) delay(REINTENTO_UBICACION_MS)
-        }
-    }
-
-    // El lugar del clima: el detectado o el elegido a mano. null = todavía ninguno.
-    // Si quitaste el permiso, tampoco se usa la última ubicación guardada.
-    val lugar: Lugar? = if (ajustes.ubicacionAuto) lugarAuto.takeIf { tienePermiso } else ajustes.lugarManual
-    val latitud = lugar?.let { redondearCoordenada(it.latitud) }
-    val longitud = lugar?.let { redondearCoordenada(it.longitud) }
-
-    // Actualizar el clima cada 30 minutos. Si cambia el lugar, el efecto se reinicia
-    // y, como el dato guardado es de otro lugar, descarga el nuevo de inmediato.
-    LaunchedEffect(latitud, longitud) {
-        if (latitud == null || longitud == null) return@LaunchedEffect
-        while (true) {
-            // ¿Cuánto falta para que el dato de este lugar cumpla 30 minutos?
-            val espera = repositorioClima.ultimaDescargaMs(latitud, longitud) +
-                INTERVALO_CLIMA_MS - System.currentTimeMillis()
-            if (espera > 0) delay(espera)
-            // Sin internet: reintentar en 5 minutos (en vez de esperar 30).
-            if (!repositorioClima.actualizar(latitud, longitud)) delay(REINTENTO_CLIMA_MS)
-        }
-    }
-
-    // Solo se muestra el clima si es del lugar actual (no el de la ciudad anterior).
-    val climaDelLugar = climaGuardado?.takeIf {
-        latitud != null && longitud != null && it.esDe(latitud, longitud)
-    }
-
     // Orientación: se aplica al abrir y cada vez que cambia el ajuste.
     LaunchedEffect(ajustes.orientacion) { onOrientacion(ajustes.orientacion) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PantallaReloj(
+        RelojEnVivo(
             hora = hora,
             ajustes = ajustes,
+            repositorio = repositorio,
+            repositorioClima = repositorioClima,
+            repositorioUbicacion = repositorioUbicacion,
+            tienePermiso = tienePermiso,
+            onBrillo = onBrillo,
             onPulsacionLarga = { hojaAbierta = true },
-            onCambioEstilo = { estilo ->
-                // Solo guardamos si de verdad cambió (al abrir, el pager avisa la página inicial).
-                if (estilo != ajustes.estilo) {
-                    ambito.launch { repositorio.guardar(ajustes.copy(estilo = estilo)) }
-                }
-            },
-            forzarModoNoche = forzarModoNoche,
-            clima = infoClima(climaDelLugar),
-            ciudad = lugar?.nombre?.uppercase() ?: "",
-            bateria = bateria.takeIf { ajustes.mostrarBateria },
         )
         HojaAjustes(
             visible = hojaAbierta,

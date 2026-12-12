@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Ficha del protector de pantalla para Android.
+  settingsActivity: el engrane junto a "Reloj de mesa" en Ajustes → Pantalla →
+  Protector de pantalla abre la app (con una pulsación larga se abren sus ajustes).
+-->
+<dream xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="io.github.juanemmanuel2220star.relojmesa.MainActivity" />

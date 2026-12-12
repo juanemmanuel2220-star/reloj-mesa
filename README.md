@@ -26,6 +26,7 @@ Gratis, sin anuncios y de código abierto.
 - **Orientación** automática o fija en vertical u horizontal.
 - **Protección contra quemado** de la pantalla AMOLED: todo el reloj se mueve hasta ±8 dp cada minuto.
 - **Siempre encendida** y visible sobre la pantalla de bloqueo.
+- **Protector de pantalla** de Android: elígela en *Ajustes → Pantalla → Protector de pantalla* y el reloj aparece solo mientras el teléfono se carga, sin abrir la app. Es lo más parecido al *Always On Display* que permite Android a una app: el modo de pantalla casi apagada solo lo controla el sistema.
 - **Ajustes** con una pulsación larga en cualquier parte.
 
 ## Descargar

@@ -26,6 +26,7 @@ Free, ad-free and open source. The app's interface is in Spanish.
 - **Orientation:** automatic, or locked to portrait or landscape.
 - **Burn-in protection** for the AMOLED screen: the whole clock shifts up to ±8 dp every minute.
 - **Always on**, and shown over the lock screen.
+- **Android screen saver:** pick it in *Settings → Display → Screen saver* and the clock shows up by itself while the phone charges, without opening the app. It is the closest an app can get to *Always On Display*: the near-off screen mode is controlled by the system alone.
 - **Settings** open with a long press anywhere.
 
 ## Download
