@@ -1,5 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import io.github.juanemmanuel2220star.relojmesa.reloj.EstadoBateria
+import io.github.juanemmanuel2220star.relojmesa.ui.IndicadorBateria
 import io.github.juanemmanuel2220star.relojmesa.clima.FechaYClima
 import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
 import io.github.juanemmanuel2220star.relojmesa.clima.SIN_CLIMA
@@ -47,6 +49,7 @@ fun EstiloModoNoche(
     escala: Escala,
     formato24h: Boolean,
     clima: InfoClima = SIN_CLIMA,
+    bateria: EstadoBateria? = null,
 ) {
     val tamano = if (horizontal) 250 else 280
     val numeros = TextStyle(
@@ -62,25 +65,31 @@ fun EstiloModoNoche(
     val minutos = textoMinutos(hora)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Arriba: luna + "MODO NOCHE".
-        Row(
+        // Arriba: luna + "MODO NOCHE" y, debajo, la batería (en el mismo rojo tenue).
+        val estiloArriba = TextStyle(
+            fontFamily = Outfit,
+            fontWeight = FontWeight.Normal,
+            fontSize = escala.sp(16),
+            letterSpacing = 0.35.em,
+            color = RojoTextos,
+        )
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = escala.dp(if (horizontal) 36 else 90)),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(escala.dp(12)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(escala.dp(12)),
         ) {
-            Luna(tamano = escala.dp(20), color = RojoTextos)
-            BasicText(
-                text = "MODO NOCHE",
-                style = TextStyle(
-                    fontFamily = Outfit,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = escala.sp(16),
-                    letterSpacing = 0.35.em,
-                    color = RojoTextos,
-                ),
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(escala.dp(12)),
+            ) {
+                Luna(tamano = escala.dp(20), color = RojoTextos)
+                BasicText(text = "MODO NOCHE", style = estiloArriba)
+            }
+            bateria?.let {
+                IndicadorBateria(it, estiloArriba.copy(letterSpacing = 0.05.em), escala.dp(14), escala.dp(8))
+            }
         }
 
         // Centro: la hora.

@@ -1,5 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import io.github.juanemmanuel2220star.relojmesa.reloj.EstadoBateria
+import io.github.juanemmanuel2220star.relojmesa.ui.IndicadorBateria
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.drawscope.translate
@@ -103,6 +105,7 @@ fun EstiloSieteSegmentos(
     formato24h: Boolean,
     ciudad: String = "",
     clima: InfoClima = SIN_CLIMA,
+    bateria: EstadoBateria? = null,
 ) {
     // remember(colorId): solo recalcula los colores si cambia el color elegido.
     val colores = remember(colorId) { coloresSegmentos(colorId) }
@@ -121,7 +124,27 @@ fun EstiloSieteSegmentos(
             letterSpacing = 0.08.em,
             color = colores.etiqueta,
         )
-        BasicText(fechaAbreviada(hora.toLocalDate()), Modifier.align(Alignment.TopStart), estiloEtiqueta)
+        // Arriba a la izquierda: la fecha y la batería. En vertical, una debajo de la otra;
+        // en horizontal, en el mismo renglón, porque justo abajo ya empiezan los dígitos.
+        // Una lambda @Composable es un "pedazo de pantalla" guardado en una variable,
+        // para no escribirlo dos veces (como una función local en C).
+        val fechaYBateria = @Composable {
+            BasicText(fechaAbreviada(hora.toLocalDate()), style = estiloEtiqueta)
+            // `if` y no `?.let`: así la lambda no "devuelve" nada (Unit, como void en C).
+            if (bateria != null) IndicadorBateria(bateria, estiloEtiqueta, escala.dp(18), escala.dp(8))
+        }
+        if (horizontal) {
+            Row(
+                modifier = Modifier.align(Alignment.TopStart),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(escala.dp(28)),
+            ) { fechaYBateria() }
+        } else {
+            Column(
+                modifier = Modifier.align(Alignment.TopStart),
+                verticalArrangement = Arrangement.spacedBy(escala.dp(10)),
+            ) { fechaYBateria() }
+        }
         // La ciudad usa como máximo el 60 % del ancho, para no encimarse con la fecha.
         BasicText(
             text = ciudad,

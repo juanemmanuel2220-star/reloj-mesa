@@ -229,6 +229,16 @@ private fun ContenidoHoja(
             Pastilla("12 h", !ajustes.formato24h, acento) { onCambio(ajustes.copy(formato24h = false)) }
         }
 
+        // ---- Batería ----
+        TituloSeccion("Batería")
+        FilaInterruptor(
+            texto = "Mostrar la batería",
+            activo = ajustes.mostrarBateria,
+            acento = acento,
+            onCambio = { activo -> onCambio(ajustes.copy(mostrarBateria = activo)) },
+        )
+        Nota("Arriba del reloj, con un rayo cuando el teléfono está conectado al cargador.")
+
         // ---- Ubicación del clima ----
         TituloSeccion("Ubicación del clima")
         FilaInterruptor(

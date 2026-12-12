@@ -1,5 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import io.github.juanemmanuel2220star.relojmesa.reloj.EstadoBateria
+import io.github.juanemmanuel2220star.relojmesa.ui.IndicadorBateria
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.juanemmanuel2220star.relojmesa.clima.FechaYClima
 import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
@@ -99,6 +101,7 @@ fun EstiloTarjetas(
     formato24h: Boolean,
     ciudad: String = "",
     clima: InfoClima = SIN_CLIMA,
+    bateria: EstadoBateria? = null,
 ) {
     val colores = coloresTarjeta(tono, colorReloj)
     val tamano = if (horizontal) 250 else 260
@@ -116,21 +119,32 @@ fun EstiloTarjetas(
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Arriba: la ciudad, igual que en el Minimalista.
-        BasicText(
-            text = ciudad,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        // Arriba: la ciudad y, debajo, la batería.
+        val estiloArriba = TextStyle(
+            fontFamily = Outfit,
+            fontWeight = FontWeight.Normal,
+            fontSize = escala.sp(16),
+            letterSpacing = 0.35.em,   // em = proporción del tamaño de letra
+            color = Color(0xFF8A8A8A),
+        )
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = escala.dp(if (horizontal) 36 else 64), start = escala.dp(40), end = escala.dp(40)),
-            style = TextStyle(
-                fontFamily = Outfit,
-                fontWeight = FontWeight.Normal,
-                fontSize = escala.sp(16),
-                letterSpacing = 0.35.em,
-                color = Color(0xFF8A8A8A),
-            ),
-        )
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(escala.dp(12)),
+        ) {
+            BasicText(
+                text = ciudad,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,   // un nombre muy largo termina en "…"
+                style = estiloArriba,
+            )
+            // `?.let`: solo si hay batería (null = el usuario la ocultó o Android no la dio).
+            bateria?.let {
+                IndicadorBateria(it, estiloArriba.copy(letterSpacing = 0.05.em), escala.dp(14), escala.dp(8))
+            }
+        }
 
         // Centro: las dos tarjetas.
         if (horizontal) {

@@ -1,5 +1,7 @@
 package io.github.juanemmanuel2220star.relojmesa.estilos
 
+import io.github.juanemmanuel2220star.relojmesa.reloj.EstadoBateria
+import io.github.juanemmanuel2220star.relojmesa.ui.IndicadorBateria
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.juanemmanuel2220star.relojmesa.clima.FechaYClima
 import io.github.juanemmanuel2220star.relojmesa.clima.InfoClima
@@ -50,24 +52,36 @@ fun EstiloMinimalista(
     formato24h: Boolean,
     ciudad: String = "",
     clima: InfoClima = SIN_CLIMA,
+    bateria: EstadoBateria? = null,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Arriba: nombre de la ciudad, con las letras separadas.
-        BasicText(
-            text = ciudad,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,   // un nombre muy largo termina en "…"
+        // Arriba: la ciudad y, debajo, la batería.
+        val estiloArriba = TextStyle(
+            fontFamily = Outfit,
+            fontWeight = FontWeight.Normal,
+            fontSize = escala.sp(16),
+            letterSpacing = 0.35.em,   // em = proporción del tamaño de letra
+            color = GrisCiudad,
+        )
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = escala.dp(if (horizontal) 36 else 90), start = escala.dp(40), end = escala.dp(40)),
-            style = TextStyle(
-                fontFamily = Outfit,
-                fontWeight = FontWeight.Normal,
-                fontSize = escala.sp(16),
-                letterSpacing = 0.35.em,   // em = proporción del tamaño de letra
-                color = GrisCiudad,
-            ),
-        )
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(escala.dp(12)),
+        ) {
+            BasicText(
+                text = ciudad,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,   // un nombre muy largo termina en "…"
+                style = estiloArriba,
+            )
+            // `?.let`: solo si hay batería (null = el usuario la ocultó o Android no la dio).
+            bateria?.let {
+                IndicadorBateria(it, estiloArriba.copy(letterSpacing = 0.05.em), escala.dp(14), escala.dp(8))
+            }
+        }
 
         // Centro: la hora. if/else en Kotlin también puede elegir qué dibujar.
         if (horizontal) {

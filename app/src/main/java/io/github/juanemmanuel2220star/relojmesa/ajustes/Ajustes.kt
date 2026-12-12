@@ -54,4 +54,6 @@ data class Ajustes(
     val ubicacionAuto: Boolean = true,
     /** La ciudad elegida en el buscador (null = ninguna todavía). */
     val lugarManual: Lugar? = null,
+    /** Mostrar el indicador de batería en el reloj. */
+    val mostrarBateria: Boolean = true,
 )

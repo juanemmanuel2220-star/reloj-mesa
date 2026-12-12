@@ -1,5 +1,6 @@
 package io.github.juanemmanuel2220star.relojmesa
 
+import io.github.juanemmanuel2220star.relojmesa.ui.rememberEstadoBateria
 import io.github.juanemmanuel2220star.relojmesa.reloj.siguienteEstilo
 import io.github.juanemmanuel2220star.relojmesa.reloj.tocaCambiarEstilo
 import android.content.Context
@@ -73,6 +74,9 @@ fun AppReloj(
     val ajustesGuardados: Ajustes? by repositorio.ajustes.collectAsState(initial = null)
 
     val hora by rememberHoraActual()
+
+    // La batería del teléfono; se actualiza sola cada vez que Android avisa un cambio.
+    val bateria by rememberEstadoBateria()
 
     // El último clima guardado. Se muestra aunque no haya internet; null si nunca se descargó.
     val climaGuardado: Clima? by repositorioClima.clima.collectAsState(initial = null)
@@ -214,6 +218,7 @@ fun AppReloj(
             forzarModoNoche = forzarModoNoche,
             clima = infoClima(climaDelLugar),
             ciudad = lugar?.nombre?.uppercase() ?: "",
+            bateria = bateria.takeIf { ajustes.mostrarBateria },
         )
         HojaAjustes(
             visible = hojaAbierta,

@@ -19,6 +19,7 @@ Free, ad-free and open source. The app's interface is in Spanish.
   - **Night mode:** dim red, so it doesn't dazzle you in the dark.
 - **10 colors** for the clock.
 - **Current weather** from [Open-Meteo](https://open-meteo.com/), refreshed every 30 minutes. Offline, it shows the last saved reading.
+- **Phone battery:** a battery icon with the percentage and a bolt while plugged in, so you know the cable is making contact. It can be hidden.
 - **Automatic city** with the approximate location permission (Wi-Fi or cell network, no GPS). If you'd rather not grant it, **search for your city by name** in the settings. Open-Meteo only gets the position rounded to 1 km.
 - **Night schedule:** lowers the brightness (5 % to 50 %) and can switch to night mode by itself.
 - **Automatic style change** every 1 to 120 minutes.
@@ -106,13 +107,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest
 ```
 
-There are 30 tests, and they run on the computer, without a phone. They cover:
+There are 35 tests, and they run on the computer, without a phone. They cover:
 - the seven-segment table;
 - the weather codes and temperature rounding;
 - the time formats (24 h and 12 h) and the dates in Mexican Spanish;
 - the night schedule across midnight;
 - that the burn-in shift never goes past ±8 dp;
 - the automatic style change;
+- battery: the percentage with scales other than 100, and whether it's plugged in;
 - location: rounding to 1 km, coordinates written with a dot even when the phone uses a decimal comma, and never showing another city's weather.
 
 ## Credits and licenses

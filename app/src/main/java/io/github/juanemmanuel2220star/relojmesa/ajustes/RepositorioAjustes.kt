@@ -49,6 +49,7 @@ class RepositorioAjustes(private val context: Context) {
         val MODO_NOCHE_AUTO = booleanPreferencesKey("modo_noche_auto")
         val ROTACION_MIN = intPreferencesKey("rotacion_min")
         val UBICACION_AUTO = booleanPreferencesKey("ubicacion_auto")
+        val MOSTRAR_BATERIA = booleanPreferencesKey("mostrar_bateria")
         // La ciudad manual se guarda en cuatro claves (DataStore no guarda "structs").
         val LUGAR_NOMBRE = stringPreferencesKey("lugar_nombre")
         val LUGAR_DETALLE = stringPreferencesKey("lugar_detalle")
@@ -82,6 +83,7 @@ class RepositorioAjustes(private val context: Context) {
                 rotacionMin = p[Claves.ROTACION_MIN] ?: defecto.rotacionMin,
                 ubicacionAuto = p[Claves.UBICACION_AUTO] ?: defecto.ubicacionAuto,
                 lugarManual = leerLugar(p),
+                mostrarBateria = p[Claves.MOSTRAR_BATERIA] ?: defecto.mostrarBateria,
             )
         }
 
@@ -103,6 +105,7 @@ class RepositorioAjustes(private val context: Context) {
             p[Claves.MODO_NOCHE_AUTO] = a.modoNocheAuto
             p[Claves.ROTACION_MIN] = a.rotacionMin
             p[Claves.UBICACION_AUTO] = a.ubicacionAuto
+            p[Claves.MOSTRAR_BATERIA] = a.mostrarBateria
             val lugar = a.lugarManual
             if (lugar != null) {
                 p[Claves.LUGAR_NOMBRE] = lugar.nombre

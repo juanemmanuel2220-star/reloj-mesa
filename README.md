@@ -19,6 +19,7 @@ Gratis, sin anuncios y de código abierto.
   - **Modo noche:** rojo tenue para no deslumbrar en la oscuridad.
 - **10 colores** para el reloj.
 - **Clima actual** de [Open-Meteo](https://open-meteo.com/), actualizado cada 30 minutos. Sin internet muestra el último dato guardado.
+- **Batería del teléfono:** pila con el porcentaje y un rayo cuando está conectado, para saber que el cable hace contacto. Se puede ocultar.
 - **Ciudad automática** con el permiso de ubicación aproximada (wifi o red celular, sin GPS). Si prefieres no darlo, la **buscas por nombre** en los ajustes. A Open-Meteo solo se le envía la posición redondeada a 1 km.
 - **Horario nocturno:** baja el brillo (de 5 % a 50 %) y, si quieres, cambia solo al modo noche.
 - **Cambio automático de estilo** cada 1 a 120 minutos.
@@ -106,13 +107,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest
 ```
 
-Son 30 pruebas que corren en la computadora, sin teléfono:
+Son 35 pruebas que corren en la computadora, sin teléfono:
 - la tabla de siete segmentos;
 - los códigos del clima y el redondeo de la temperatura;
 - los formatos de hora (24 h y 12 h) y de fecha en español de México;
 - el horario nocturno que cruza la medianoche;
 - que el movimiento contra quemado nunca pase de ±8 dp;
 - el cambio automático de estilo;
+- la batería: el porcentaje con escalas distintas de 100 y el cable conectado;
 - la ubicación: el redondeo a 1 km, las coordenadas con punto aunque el teléfono use coma decimal, y que no se muestre el clima de otra ciudad.
 
 ## Créditos y licencias

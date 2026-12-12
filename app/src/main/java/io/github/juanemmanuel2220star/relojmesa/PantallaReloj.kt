@@ -1,5 +1,6 @@
 package io.github.juanemmanuel2220star.relojmesa
 
+import io.github.juanemmanuel2220star.relojmesa.reloj.EstadoBateria
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -58,6 +59,7 @@ fun PantallaReloj(
     forzarModoNoche: Boolean,
     clima: InfoClima,
     ciudad: String,
+    bateria: EstadoBateria?,
 ) {
     val vibracion = LocalHapticFeedback.current
 
@@ -121,7 +123,7 @@ fun PantallaReloj(
             if (forzar) {
                 // Modo noche automático: se muestra el modo noche sin cambiar el estilo guardado.
                 // Al terminar el horario nocturno, vuelve solo al estilo que tenías.
-                EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h, clima)
+                EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h, clima, bateria)
             } else {
                 // HorizontalPager: páginas una al lado de otra; se cambian deslizando a los lados.
                 // La lambda recibe el número de página y dibuja lo que va en ella.
@@ -135,6 +137,7 @@ fun PantallaReloj(
                             colorReloj = colorReloj,
                             formato24h = ajustes.formato24h,
                             clima = clima,
+                            bateria = bateria,
                             ciudad = ciudad,
                         )
                         EstiloReloj.SEGMENTOS -> EstiloSieteSegmentos(
@@ -144,6 +147,7 @@ fun PantallaReloj(
                             colorId = ajustes.colorId,
                             formato24h = ajustes.formato24h,
                             clima = clima,
+                            bateria = bateria,
                             ciudad = ciudad,
                         )
                         EstiloReloj.TARJETAS -> EstiloTarjetas(
@@ -154,9 +158,10 @@ fun PantallaReloj(
                             tono = ajustes.tonoTarjetas,
                             formato24h = ajustes.formato24h,
                             clima = clima,
+                            bateria = bateria,
                             ciudad = ciudad,
                         )
-                        EstiloReloj.NOCHE -> EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h, clima)
+                        EstiloReloj.NOCHE -> EstiloModoNoche(hora, horizontal, escala, ajustes.formato24h, clima, bateria)
                     }
                 }
             }
